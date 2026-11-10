@@ -15,7 +15,7 @@ import {buildArchitectureFinish} from './architecture-finish.js';
 import {wellnessOutline,wellnessBeds} from './wellness-layout.js';
 import {courtSite,courtTerrainBounds,courtTerrainHeight} from './court-layout.js';
 import {subtractTopSurfaces,rectOutline,gradedSolid} from './surface-geometry.js';
-import {garage,ramp,levels,slabThickness,footprints,gardenStairs,gardenPaths,gardenPavedAreas,gardenInfill,gardenInfillHeight,gardenCornerJoin,gardenCornerJoinHeight,access,rampHeight,accessHeight} from './project-geometry.js';
+import {garage,ramp,levels,slabThickness,footprints,gardenStairs,gardenPaths,gardenPavedAreas,gardenInfill,gardenInfillHeight,gardenCornerJoin,gardenCornerJoinHeight,access,rampHeight,accessHeight,upperFloor as upper} from './project-geometry.js';
 // Visual reconstruction of the 1 August 2018 references, fitted to the PDF footprint.
 // Facade opening rhythm and terrain are estimates, not measured survey geometry.
 export function buildExterior(){
@@ -36,7 +36,7 @@ export function buildExterior(){
  // Long southern elevation, continuous balconies and recessed third storey.
  const bays=[-25.5,-20.7,-15.9,-11.1,-6.3,-1.5,3.3,8.1,12.9,17.7,22.5,26.4];
  for(let f=0;f<3;f++){
-  const y=levels[f],x0=f===2?-23.68:-28.85,x1=f===2?23.73:28.85,front=f===2?-20.87:-22.98,back=f===2?-12.08:-10.08;
+  const y=levels[f],x0=f===2?upper.x0:-28.85,x1=f===2?upper.x1:28.85,front=f===2?upper.z0:-22.98,back=f===2?-12.08:-10.08;
   const centers=bays.filter(c=>c>x0+1.6&&c<x1-1.6);
   facade('x',front,x0,x1,y,2.78,centers.map(c=>[c,3.15,.08,2.23]),f===2?stone:white);
   // Dark piers and white horizontal fascias visible in the supplied front views.
@@ -46,13 +46,13 @@ export function buildExterior(){
   
   if(f<2)balcony('x',front,x0,x1,y,1.8,-1);
  }
- cap('long-wing',-23.68,23.73,-20.87,-12.08,levels[3]);
+ cap('long-wing',upper.x0,upper.x1,upper.z0,-12.08,levels[3]);
  // A single U-shaped top deck joins both end terraces to the front balcony.
  // Rail only exposed edges; the two 3.05 m connections and facade doors stay clear.
- const deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[23.73,-10.08],[23.73,-20.87],[-23.68,-20.87],[-23.68,-10.08],[-28.85,-10.08]];
+ const deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[upper.x1,-10.08],[upper.x1,upper.z0],[upper.x0,upper.z0],[upper.x0,-10.08],[-28.85,-10.08]];
  const deckShape=new T.Shape();deckOutline.forEach(([x,z],i)=>i?deckShape.lineTo(x,-z):deckShape.moveTo(x,-z));deckShape.closePath();
  const deckGeo=new T.ExtrudeGeometry(deckShape,{depth:.24,bevelEnabled:false});deckGeo.rotateX(-Math.PI/2);const deck=new T.Mesh(deckGeo,paving);deck.position.y=levels[2]-.24;deck.castShadow=true;deck.receiveShadow=true;deck.name='Continuous balcony and end terraces';root.add(deck);
- const deckRails=[['x',-23.92,-28.85,28.85],['z',-28.85,-23.92,-10.08],['z',28.85,-23.92,-10.08],['x',-10.08,-28.85,-23.68],['x',-10.08,23.73,28.85],['z',-23.68,-12.08,-10.08],['z',23.73,-12.08,-10.08]];
+ const deckRails=[['x',-23.92,-28.85,28.85],['z',-28.85,-23.92,-10.08],['z',28.85,-23.92,-10.08],['x',-10.08,-28.85,upper.x0],['x',-10.08,upper.x1,28.85],['z',upper.x0,-12.08,-10.08],['z',upper.x1,-12.08,-10.08]];
  for(const [axis,fixed,a,b] of deckRails){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
  // Connecting stair wing; fourth floor retained from the proposed drawings.
  for(let f=0;f<3;f++){const y=levels[f];for(const x of [-4.78,5.02])facade('z',x,-10.8,-1.4,y,2.78,[[-8,1.4,1.1,1.1],[-4.5,1.65,.12,2.2]]);}cap('connector',-4.81,4.91,-12.2,-1.35,levels[3]);
@@ -98,7 +98,7 @@ export function buildExterior(){
   }
   box(root,x,2.525,12.8,19,.1,1.5,paving);
  }
- box(root,-23,cellars.floor-.06,(cellars.approachFront+cellars.back)/2,25,.12,cellars.back-cellars.approachFront,paving).name='Cellar courtyard';const cellarRoof=box(root,-23,2.35,-1.6,25,.22,6.2,white);box(root,-23,2.49,-1.6,25,.08,6.2,lawn);const cellarBack=box(root,-23,1.1,1.4,25,2.3,.22,white);for(let x=-35.5;x<=-10.5;x+=3.125)box(root,x,1.1,-4.7,.25,2.3,.25,white);
+ box(root,-23,cellars.floor-.06,(cellars.approachFront+cellars.back)/2,25,.12,cellars.back-cellars.approachFront,paving).name='Cellar courtyard';const cellarRoof=box(root,-23,2.35,(cellars.front+cellars.back)/2,25,.22,cellars.back-cellars.front+.1,white);box(root,-23,2.49,(cellars.front+cellars.back)/2,25,.08,cellars.back-cellars.front+.1,lawn);const cellarBack=box(root,-23,1.1,cellars.back,25,2.3,.22,white);for(let x=-35.5;x<=-10.5;x+=3.125)box(root,x,1.1,cellars.front,.25,2.3,.25,white);
  const ec=eastCellars,ecX=(ec.x0+ec.x1)/2,ecZ=(ec.front+ec.back)/2;
  box(root,ecX,ec.floor-.06,(ec.approachFront+ec.back)/2,ec.x1-ec.x0,.12,ec.back-ec.approachFront,paving).name='Chodník a podlaha nových kobiek';
  const eastCellarRoof=box(root,ecX,(ec.ceiling+2.48)/2,ecZ,ec.x1-ec.x0,2.48-ec.ceiling,ec.back-ec.front,white);eastCellarRoof.name='Strop pod druhou záhradou';

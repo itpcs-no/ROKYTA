@@ -1,13 +1,15 @@
 import * as T from 'three';
 import {surface} from './surface-materials.js';
 import {createPlanting} from './planting.js';
+import {eastGarden} from './project-geometry.js';
 
 // Private front gardens for every ground-floor flat on the garden (south) side,
 // each the full width of its flat and 5 m deep: all end on one line 18.4 m from
 // the boundary wall, with a shared walkway beyond them.
 const edge=-24.63;
 export const frontGardens=[
- {name:'Predzáhradka bytu 1.02',x0:-19.5,x1:-4.95,depth:5},
+ {name:'Predzáhradka apartmánu 1.02',x0:-19.5,x1:-12.25,depth:5},
+ {name:'Predzáhradka apartmánu 1.07',x0:-12.15,x1:-4.95,depth:5},
  {name:'Predzáhradka apartmánu 1.06',x0:-4.6,x1:4.7,depth:5},
  {name:'Predzáhradka apartmánu 1.03',x0:5.0,x1:12.6,depth:5},
  {name:'Predzáhradka apartmánu 1.04',x0:12.7,x1:20.5,depth:5},
@@ -22,6 +24,7 @@ function hedges(g){
 export const gardenHedges=frontGardens.flatMap(hedges);
 export const gardenFurniture=[];
 export function frontGardenBarrierAt(x,z){
+ const e=eastGarden;if(z>e.z0-.1&&z<e.z1&&Math.abs(x-e.hedgeX-.22)<.35&&Math.abs(z-(e.z0+e.z1)/2)>.55)return true;
  return gardenHedges.some(r=>x>r.x0-.12&&x<r.x1+.12&&z>r.z0-.12&&z<r.z1+.12)||gardenFurniture.some(r=>x>r[0]-.12&&x<r[2]+.12&&z>r[1]-.12&&z<r[3]+.12);
 }
 export function buildFrontGardens(){
@@ -80,5 +83,26 @@ export function buildEntrances(){
   const sign=new T.Mesh(new T.PlaneGeometry(.42,.42),new T.MeshStandardMaterial({map:new T.CanvasTexture(c),roughness:.6}));
   sign.position.set(e.x+ox*.02+(along?e.width/2+.35:0),2.1,e.z+oz*.02+(along?0:e.width/2+.35));sign.rotation.y=Math.atan2(ox,oz);g.add(sign);
  }
+ return root;
+}
+
+// Garden of 2.09 on the raised lawn west of the front block (model -x, the
+// user's east side): the former path and stair are filled, a 5 m deep garden
+// runs the full length of the flat, behind its balcony, with a hedge and gate.
+export function buildEastGarden(){
+ const e=eastGarden,root=new T.Group();root.name='Predzáhradka apartmánu 2.09 (východná strana)';
+ const earth=new T.MeshStandardMaterial({color:0x6b5a45,roughness:1}),lawn=new T.MeshStandardMaterial({color:0x5f8a3e,roughness:.95});
+ const hedge=new T.MeshStandardMaterial({color:0x3f5f31,roughness:.95}),deck=surface('wood').clone();deck.color.set(0xa98463);
+ const metal=new T.MeshStandardMaterial({color:0x343b3d,metalness:.6,roughness:.4}),teak=surface('wood').clone();teak.color.set(0x9c7650);
+ const box=(name,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
+ const cx=(e.x0+e.x1)/2,cz=(e.z0+e.z1)/2,len=e.z1-e.z0;
+ box('Zásyp bývalého chodníka a schodiska',(-11.35+e.x1)/2,e.level/2,cz,e.x1+11.35,e.level,len,earth);
+ box('Trávnik predzáhradky',(e.hedgeX+e.x1)/2,e.level+.012,cz,e.x1-e.hedgeX,.03,len,lawn);
+ box('Drevená terasa pred balkónom',-9.9,e.level+.04,cz,1.1,.05,len-.6,deck);
+ const mid=cz;for(const [z0,z1] of [[e.z0,mid-.5],[mid+.5,e.z1]])box('Živý plot',e.hedgeX+.22,e.level+.48,(z0+z1)/2,.45,.95,z1-z0,hedge);
+ box('Bránka',e.hedgeX+.22,e.level+.5,mid,.03,.9,.92,metal);
+ box('Živý plot – čelo',(e.hedgeX+e.x1)/2,e.level+.48,e.z0+.22,e.x1-e.hedgeX,.95,.45,hedge);
+ box('Záhradný stôl',-11.2,e.level+.73,3.5,.8,.04,1.2,teak);for(const dz of [-.42,.42])for(const dx of [-.68,.68])box('Záhradná stolička',-11.2+dx,e.level+.45,3.5+dz,.44,.05,.44,teak);
+ const planting=createPlanting();for(const z of [1,8,13])planting.tree(-12.3,z,e.level,.4,true);for(let z=e.z0+1;z<e.z1-.5;z+=.9)planting.tuft(e.hedgeX+.7,z,e.level,.3);root.add(planting.finish());
  return root;
 }
