@@ -2,8 +2,8 @@ import {buildApartmentFurnishings,furnishingsBarrierAt} from './apartment-furnis
 import {applyPoolApartment,buildPoolApartment,apartmentBarrierAt,livingPits} from './pool-apartment.js';
 import {applyIndoorWellness,buildIndoorWellness,indoorWellnessBarrierAt,indoorWellness} from './indoor-wellness.js';
 import {applyWineCellar,buildWineCellar,cellarBarrierAt as wineCellarBarrierAt,cellar as wineCellar,applyCaretakerOffice,buildCaretakerOffice,caretakerOfficeBarrierAt} from './wine-cellar.js';
-import {buildApartmentGuide,applyStudio308,buildStudio308,markApartmentEntrances} from './apartments.js';
-import {buildFrontGardens,frontGardenBarrierAt,buildEntrances} from './front-gardens.js';
+import {buildApartmentGuide,applyStudio308,buildStudio308,markApartmentEntrances,applyUpperFloorExtension} from './apartments.js';
+import {buildFrontGardens,frontGardenBarrierAt,buildEntrances,buildEastGarden} from './front-gardens.js';
 import {buildInstallations} from './installations.js';
 import {buildForest} from './forest.js';
 import {applyCaretakerLayout,buildCaretakerInterior,caretaker,caretakerBarrierAt} from './caretaker-house.js';
@@ -40,7 +40,7 @@ function lockColumns(original,plan){
 }
 async function start(){
 const [furnishingData,data,,apartmentInfo]=await Promise.all([fetch('./assets/furniture-layout.json').then(r=>{if(!r.ok)throw Error('furniture layout');return r.json()}),fetch('./assets/model.json').then(r=>{if(!r.ok)throw Error('model');return r.json()}),prepareCarAssets(),fetch('./assets/apartments.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
-data.forEach((level,i)=>level.base=levels[i]);const originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyWineCellar(data);applyCaretakerOffice(data);applyStudio308(data);lockColumns(originalPlan,data);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);
+data.forEach((level,i)=>level.base=levels[i]);applyUpperFloorExtension(data,furnishingData);const originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyWineCellar(data);applyCaretakerOffice(data);applyStudio308(data);lockColumns(originalPlan,data);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.setClearColor(0xdce6eb);view.append(renderer.domElement);renderer.outputColorSpace=T.SRGBColorSpace;
 const scene=new T.Scene();const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.35,1600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxDistance=150;controls.minDistance=2;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,3,-3);
 const daylight=addDaylight(scene,renderer);const renderQuality=createRenderQuality(renderer);let atmosphereTime=0;
@@ -49,7 +49,7 @@ $('quality').onchange=()=>{renderQuality.setQuality($('quality').value);const si
 const mat=surface('plaster'),sideMat=mat,slabMat=surface('paving'),glassMat=glassMaterial(),frameMat=new T.MeshStandardMaterial({color:0x30383b,metalness:.72,roughness:.3});
 function box(g,x,y,z,w,h,d,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;g.add(mesh);return mesh}
 const ground=box(scene,0,-.5,0,210,.5,190,new T.MeshStandardMaterial({color:0xbccbc2,roughness:1}));const grid=new T.GridHelper(160,32,0xb1c1be,0xc5d1cc);grid.position.y=-.235;scene.add(grid);
-const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();scene.add(frontGardens);scene.add(buildEntrances());const forest=buildForest();scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
+const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();scene.add(frontGardens);scene.add(buildEntrances());scene.add(buildEastGarden());const forest=buildForest();scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
 const groups=[],floorMeshes=[],roofMeshes=[],doorPivots=[],extraInteriors=[];
 const doorMat=surface('wood'),jambMat=new T.MeshStandardMaterial({color:0xe1dfd7,roughness:.58}),handleMat=new T.MeshStandardMaterial({color:0x899399,metalness:.9,roughness:.22});
 const entranceDoorMat=new T.MeshStandardMaterial({color:0xc3262e,roughness:.42,emissive:0x5a0a0d,emissiveIntensity:.35});entranceDoorMat.name='Vstupné dvere bytov';

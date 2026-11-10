@@ -2,6 +2,7 @@ import * as T from 'three';
 import {outsideRectangle} from './caretaker-house.js';
 import {surface} from './surface-materials.js';
 import {livingPits} from './pool-apartment.js';
+import {upperFloor} from './project-geometry.js';
 
 // Apartment guide: list with areas and dimensions, colour-shaded units on the
 // floor-plan map (click to select), and a tinted floor in the 3D model.
@@ -44,7 +45,7 @@ export function buildApartmentGuide(scene,data,$,preloaded=null,groups=[]){
    mesh.position.y=.04;mesh.renderOrder=4;mesh.name='Farebná podlaha '+a.code;mesh.receiveShadow=true;
    const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');
    if(x){x.fillStyle=a.color;x.beginPath();x.roundRect?.(8,8,240,112,26);x.fill();x.lineWidth=8;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#14202a';x.font='bold 74px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.kind==='apartment'?a.code:a.code==='S'?'Správca':'Kanc.',128,68)}
-   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));label.scale.set(1.9,.95,1);label.position.set(a.label[0],1.6,a.label[1]);label.renderOrder=20;label.name='Číslo bytu '+a.code;
+   const label=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:true,transparent:true}));label.scale.set(1.9,.95,1);label.position.set(a.label[0],1.6,a.label[1]);label.renderOrder=20;label.name='Číslo bytu '+a.code;
    const holder=new T.Group();holder.name='Označenie '+a.code;holder.add(mesh,label);
    (groups[a.floor]||scene).add(holder);if(!groups[a.floor])holder.position.y=data[a.floor]?.base??0;tints.push(holder);
   });
@@ -124,4 +125,17 @@ export function markApartmentEntrances(data,info){
  for(const e of info.entrances||[]){const list=data[e.floor]?.doors||[];
   const d=list.find(p=>Math.hypot(p.hinge[0]-e.hinge[0],p.hinge[1]-e.hinge[1])<.03&&Math.hypot(p.closed[0]-e.closed[0],p.closed[1]-e.closed[1])<.03);
   if(d)d.entrance=e.code}
+}
+
+// 3.NP long wing: move the end walls out by 1 m and the south facade (model -z)
+// by 0.5 m. Every vertex beyond the old inner faces moves with its wall, so the
+// rooms along the ends and the south facade grow and partitions stretch.
+const UP={xEnd:22.9,zSouth:-20.3,wing:-9.4};
+const upMove=(x,z)=>z>UP.wing?[x,z]:[x<-UP.xEnd?x-upperFloor.stretch.x:x>UP.xEnd?x+upperFloor.stretch.x:x,z<UP.zSouth?z-upperFloor.stretch.z:z];
+export function applyUpperFloorExtension(data,furniture){
+ const d=data[2];
+ d.walls=d.walls.map(p=>p.map(([x,z])=>upMove(x,z)));
+ d.windows=d.windows.map(w=>{const [x,z]=upMove(w[0],w[1]);return [x,z,...w.slice(2)]});
+ for(const o of d.doors)for(const k of ['hinge','closed','open'])if(o[k])o[k]=upMove(...o[k]);
+ for(const o of furniture?.floors?.[2]||[]){const cx=(o.x0+o.x1)/2,cz=(o.z0+o.z1)/2,[nx,nz]=upMove(cx,cz),dx=nx-cx,dz=nz-cz;o.x0+=dx;o.x1+=dx;o.z0+=dz;o.z1+=dz}
 }

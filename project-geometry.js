@@ -15,27 +15,31 @@ export const levels=[0,2.78,6.16,8.94];
 // PDF-derived walls stop 0.23 m below the next finished floor. A thicker
 // visible slab shared a coplanar facade strip with those wall extrusions.
 export const slabThickness=.23;
+// 3.NP of the long wing, enlarged by 1 m at both ends and 0.5 m to the south
+// (model -z) over the roof terrace; the plan data are stretched to match.
+export const upperFloor={x0:-24.68,x1:24.73,z0:-21.37,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{x:1,z:.5}};
 export const footprints=[
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
- [[-23.68,-20.87,23.73,-12.08],[-4.81,-12.2,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
+ [[upperFloor.x0,upperFloor.z0,upperFloor.x1,-12.08],[-4.81,-12.2,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
  [[-4.82,-9.35,4.89,-.96]]
 ];
 // The eastern flight fills the former gap up to the raised garden at x=15.5.
 // Keep the western flight clear of the existing cellar entrances.
-export const gardenStairs={flights:[{x0:-11.35,x1:-9.25},{x0:11.45,x1:15.5}],z0:-7.745,z1:-2.8,bottom:.06,top:2.575,count:16};
+// The flight and path on the model -x side (user's east) are replaced by the
+// private garden of apartment 2.09; only the flight on the +x side remains.
+export const gardenStairs={flights:[{x0:11.45,x1:15.5}],z0:-7.745,z1:-2.8,bottom:.06,top:2.575,count:16};
 // Garage access corridor: keep this volume free of raised pedestrian slabs.
 export const access={x0:10.789956,x1:ramp.x1,z0:ramp.z1,z1:28,level:ramp.bottom,pathEnd:13.575};
 export function accessHeight(x,z){const t=Math.max(0,Math.min(1,(z-access.z0)/(access.z1-access.z0)));return rampHeight(x)+(access.level-rampHeight(x))*t}
 export const gardenPaths=[
  ...gardenStairs.flights.map(f=>({...f,z0:gardenStairs.z1,z1:access.pathEnd})),
- {x0:-13.5,x1:-11.35,z0:12.025,z1:access.pathEnd},
- // Close the open corner between the cross path and the caretaker facade.
- {x0:-13.5,x1:-9.25,z0:access.pathEnd,z1:garage.z0}
 ];
+// Private garden of 2.09 on the raised lawn beside the front block (model -x).
+export const eastGarden={x0:-13.5,x1:-7.94,z0:-2.8,z1:garage.z0,level:2.55,hedgeX:-12.94};
 // Close the exposed pocket beside the eastern downpipe. Both ends use the
 // actual neighboring surface heights, so the paving joins without a ledge.
-export const gardenCornerJoin={x0:footprints[0][2][2],x1:gardenStairs.flights[1].x1,z0:access.pathEnd,z1:ramp.z0};
+export const gardenCornerJoin={x0:footprints[0][2][2],x1:gardenStairs.flights[0].x1,z0:access.pathEnd,z1:ramp.z0};
 export function gardenCornerJoinHeight(x,z){
  const p=gardenCornerJoin,t=Math.max(0,Math.min(1,(z-p.z0)/(p.z1-p.z0)));
  return gardenStairs.top+(rampHeight(x)-gardenStairs.top)*t;
@@ -76,6 +80,7 @@ export function exteriorHeight(x,z,referenceHeight){
  if(gardenPaths.some(p=>x>=p.x0&&x<=p.x1&&z>=p.z0&&z<=p.z1))y=gardenStairs.top;
  const join=gardenCornerJoin;if(x>=join.x0&&x<=join.x1&&z>=join.z0&&z<=join.z1)y=gardenCornerJoinHeight(x,z);
  const infill=gardenInfillHeight(x,z);if(infill!==null)y=infill;
+ if(x>=eastGarden.x0&&x<=eastGarden.x1&&z>=eastGarden.z0&&z<=eastGarden.z1)y=eastGarden.level;
  // Distinguish the ground floor from the grass roof at the same x/z position.
  if(parkingBlockAt(x,z)&&(referenceHeight===undefined||referenceHeight<parkingCeilingHeight(x,z,ramp.bottom)+.1))y=parkingFloorHeight(x,z,ramp.bottom);
  const cellar=cellarAt(x,z);if(cellar)y=referenceHeight!==undefined&&referenceHeight>cellar.ceiling+.05?cellar.roofLevel:cellar.floor;
