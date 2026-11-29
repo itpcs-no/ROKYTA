@@ -17,6 +17,12 @@ export const parkingCapacity=parkingBays.length+curvedParkingBays.length;
 export function parkingBlockAt(x,z){return (z>=hillsideParking.front&&z<=hillsideParking.back?hillsideParking.blocks.find(b=>x>=b.x0&&x<=b.x1):undefined)||(curvedAt(x,z)?curvedParking:undefined)}
 export function parkingFloorHeight(x,z,base){const hit=curvedAt(x,z);return hit?curvedFloor(hit.s,base):base}
 export function parkingCeilingHeight(x,z,base){return parkingFloorHeight(x,z,base)+hillsideParking.clearance}
+// Extension of the storage cellars under the former lower lawn, which is
+// levelled to the west-garden height: 16 units either side of a central
+// corridor, entered from the cellar courtyard in line with the existing row.
+export const westCellars={x0:-46.5,x1:-35.6,z0:-3.7,z1:23.5,floor:.06,ceiling:2.3,roofLevel:2.58,corridor:{x0:-41.95,x1:-40.15},count:8,firstNumber:15,doorWidth:.9,doorHeight:2.02,approachFront:-8.8};
+export const levelledLawn={x0:-46.5,x1:-32.5,z0:-3.7,z1:23.5,level:2.58};
+export function westCellarAt(x,z){const c=westCellars;return x>=c.x0&&x<=c.x1&&z>=c.z0&&z<=c.z1?c:null}
 export function cellarAt(x,z){return cellarRows.find(c=>x>=c.x0&&x<=c.x1&&z>=c.front&&z<=c.back)}
 export function parkingRoofLevel(base){const p=hillsideParking;return base+p.clearance+p.roof+p.soil}
 export function raisedParkingTerrain(x,z,base,original){

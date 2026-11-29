@@ -131,11 +131,54 @@ export function markApartmentEntrances(data,info){
 // by 0.5 m. Every vertex beyond the old inner faces moves with its wall, so the
 // rooms along the ends and the south facade grow and partitions stretch.
 const UP={xEnd:22.9,zSouth:-20.3,wing:-9.4};
-const upMove=(x,z)=>z>UP.wing?[x,z]:[x<-UP.xEnd?x-upperFloor.stretch.x:x>UP.xEnd?x+upperFloor.stretch.x:x,z<UP.zSouth?z-upperFloor.stretch.z:z];
+const upMove=(x,z)=>z>UP.wing?[x,z]:[x<-UP.xEnd?x-upperFloor.stretch.xNeg:x>UP.xEnd?x+upperFloor.stretch.xPos:x,z<UP.zSouth?z-upperFloor.stretch.z:z];
 export function applyUpperFloorExtension(data,furniture){
  const d=data[2];
  d.walls=d.walls.map(p=>p.map(([x,z])=>upMove(x,z)));
  d.windows=d.windows.map(w=>{const [x,z]=upMove(w[0],w[1]);return [x,z,...w.slice(2)]});
  for(const o of d.doors)for(const k of ['hinge','closed','open'])if(o[k])o[k]=upMove(...o[k]);
- for(const o of furniture?.floors?.[2]||[]){const cx=(o.x0+o.x1)/2,cz=(o.z0+o.z1)/2,[nx,nz]=upMove(cx,cz),dx=nx-cx,dz=nz-cz;o.x0+=dx;o.x1+=dx;o.z0+=dz;o.z1+=dz}
+ // Furniture keeps its x: the old end walls become the new suite partitions,
+ // so kitchens and wardrobes that stood against them stay where they were.
+ for(const o of furniture?.floors?.[2]||[]){const cx=(o.x0+o.x1)/2,cz=(o.z0+o.z1)/2,dz=upMove(cx,cz)[1]-cz;o.z0+=dz;o.z1+=dz}
+}
+
+// End suites of 3.01 (model -x) and 3.03 (+x) in the extension over the former
+// end terraces: the old end wall line becomes a partition with a door from the
+// living room; behind it a bedroom to the south (glazed onto the balcony), an
+// en-suite bathroom on the end wall and a walk-in wardrobe. The old terrace
+// doors in the end walls become windows.
+export const upperSuites=[{code:'3.01',s:-1,line:-23.68,wall:-28.443},{code:'3.03',s:1,line:23.73,wall:28.437}];
+export function applyUpperSuites(data){
+ const d=data[2];
+ d.doors=d.doors.filter(o=>{if(Math.abs(o.hinge[0])>28){const z0=Math.min(o.hinge[1],o.closed[1]),x=o.hinge[0]<0?-28.823:28.437;d.windows.push([x,z0,.38,Math.abs(o.closed[1]-o.hinge[1])]);return false}return true});
+ for(const u of upperSuites){
+  const s=u.s,X=v=>s<0?v:-v;   // mirror helper: values written for the -x end
+  const r=(x0,z0,x1,z1)=>{const a=X(x0),b=X(x1);return rectP(Math.min(a,b),z0,Math.max(a,b),z1)};
+  // Partition on the old end-wall line, door at z -17.4..-16.5.
+  d.walls.push(rectP(u.line-.075,-20.961,u.line+.075,-17.4),rectP(u.line-.075,-16.5,u.line+.075,-12.114));
+  // Bedroom | bath and wardrobe (z = -16.0), bath | wardrobe (x = -26.0).
+  const iw=Math.abs(u.wall),il=Math.abs(u.line)+.075;
+  d.walls.push(r(-iw,-16.075,-27.6,-15.925),r(-26.8,-16.075,-25.2,-15.925),r(-24.4,-16.075,-il,-15.925),r(-26.075,-15.925,-25.925,-12.114));
+  // South window onto the balcony strip.
+  const wx0=Math.min(X(-27.6),X(-25.0));d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:wx0,x1:wx0+2.6,z0:-21.36,z1:-20.95}));d.windows.push([wx0,-21.341,2.6,.38]);
+  const door=(name,h,c,o)=>d.doors.push({name:`Apartmán ${u.code} · ${name}`,hinge:[X(h[0]),h[1]],closed:[X(c[0]),c[1]],open:[X(o[0]),o[1]],width:Math.hypot(c[0]-h[0],c[1]-h[1]),height:2.1});
+  d.doors.push({name:`Apartmán ${u.code} · spálňa`,hinge:[u.line,-17.38],closed:[u.line,-16.52],open:[u.line-s*.86,-17.38],width:.86,height:2.1});
+  door('kúpeľňa',[-27.58,-16.0],[-26.82,-16.0],[-27.58,-15.24]);
+  door('šatník',[-25.18,-16.0],[-24.42,-16.0],[-25.18,-15.24]);
+ }
+}
+export function buildUpperSuites(){
+ const g=new T.Group();g.name='Rozšírenie 3.NP: spálne s kúpeľňou a šatníkom';
+ const white=new T.MeshStandardMaterial({color:0xf2f1ec,roughness:.3}),fabric=new T.MeshStandardMaterial({color:0xd8d2c4,roughness:.95}),wood=surface('wood');
+ const glass=new T.MeshPhysicalMaterial({color:0xdfeef2,transparent:true,opacity:.3,roughness:.05}),steel=new T.MeshStandardMaterial({color:0xa9b0b2,metalness:.85,roughness:.25});
+ for(const u of upperSuites){const X=v=>u.s<0?v:-v;
+  const box=(name,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(X(x),y,z);o.name=`${name} ${u.code}`;o.castShadow=!m.transparent;o.receiveShadow=true;g.add(o)};
+  box('Manželská posteľ',-26.3,.25,-17.15,1.8,.5,2.05,white);box('Prikrývka',-26.3,.53,-17.35,1.8,.06,1.6,fabric);box('Čelo postele',-26.3,.7,-16.15,1.9,.9,.08,wood);
+  for(const x of [-27.55,-25.05])box('Nočný stolík',x,.25,-16.45,.45,.5,.4,wood);
+  box('Kreslo pri okne',-24.5,.4,-20.3,.8,.8,.8,fabric);box('Komoda',-28.2,.45,-19.6,.45,.9,1.4,wood);
+  box('Vaňa',-27.5,.3,-12.75,1.7,.6,.8,white);box('Sprchový kút',-26.6,.03,-14.5,.9,.06,.9,white);box('Sklo sprchy',-26.6,1.05,-14.03,.9,2,.01,glass);
+  box('Dvojumývadlo',-28.2,.85,-14.6,.45,.15,1.3,white);box('WC',-27.55,.26,-15.6,.42,.52,.6,white);box('Radiátor na uteráky',-26.2,1.1,-13.4,.04,.9,.5,steel);
+  box('Šatníkové skrine',-24.95,1.1,-12.45,2.0,2.2,.6,white);box('Šatníkové skrine',-25.75,1.1,-14.0,.5,2.2,2.6,white);
+ }
+ return g;
 }

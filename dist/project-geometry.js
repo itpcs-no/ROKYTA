@@ -1,7 +1,7 @@
 // Coordinates traced from 01_1NP and 02_2NP NAVRHOVANY, scale 1:100.
 import {courtWalkingHeight} from './court-layout.js';
 import {sitePavedHeight,siteShoulderHeight} from './site-layout.js';
-import {hillsideParking,parkingBlockAt,parkingFloorHeight,parkingCeilingHeight,cellarAt,cellarRows} from './parking-layout.js';
+import {hillsideParking,parkingBlockAt,parkingFloorHeight,parkingCeilingHeight,cellarAt,cellarRows,westCellarAt,westCellars,levelledLawn} from './parking-layout.js';
 import {homeWalkingHeight} from './homes-layout.js';
 import {wellnessWalkingHeight} from './wellness-layout.js';
 import {gardenBankHeight} from './garden-bank-layout.js';
@@ -15,9 +15,10 @@ export const levels=[0,2.78,6.16,8.94];
 // PDF-derived walls stop 0.23 m below the next finished floor. A thicker
 // visible slab shared a coplanar facade strip with those wall extrusions.
 export const slabThickness=.23;
-// 3.NP of the long wing, enlarged by 1 m at both ends and 0.5 m to the south
-// (model -z) over the roof terrace; the plan data are stretched to match.
-export const upperFloor={x0:-24.68,x1:24.73,z0:-21.37,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{x:1,z:.5}};
+// 3.NP of the long wing, extended over both end terraces to the full length of
+// the floor below (end walls straight over the 2.NP end walls) and 0.5 m to the
+// south (model -z); the plan data are stretched to match.
+export const upperFloor={x0:-28.85,x1:28.85,z0:-21.37,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:5.17,xPos:5.12,z:.5}};
 export const footprints=[
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
@@ -66,6 +67,9 @@ export function exteriorHeight(x,z,referenceHeight){
  let y=.05;
  const shoulder=siteShoulderHeight(x,z,ramp.bottom);if(shoulder!==null)y=shoulder;
  if(z>-2.5&&z<23.5&&((x>-32.5&&x<-13.5)||(x>15.5&&x<34.5)))y=2.58;
+ // Former lower lawn, levelled over the cellar extension.
+ if(x>=levelledLawn.x0&&x<=levelledLawn.x1&&z>=levelledLawn.z0&&z<=levelledLawn.z1)y=levelledLawn.level;
+ if(x>=westCellars.x0&&x<=westCellars.x1+.1&&z>=westCellars.approachFront&&z<westCellars.z0)y=westCellars.floor;
  if(z>=ramp.z0&&z<=ramp.z1&&x>=garage.x1&&x<=ramp.x1)y=rampHeight(x);
  if(z>=garage.z0&&z<=garage.z1&&x>=garage.x0&&x<garage.x1)y=garage.floor;
  if(x>=access.x0&&x<=access.x1&&z>=access.z0&&z<=access.z1)y=accessHeight(x,z);
@@ -84,6 +88,7 @@ export function exteriorHeight(x,z,referenceHeight){
  // Distinguish the ground floor from the grass roof at the same x/z position.
  if(parkingBlockAt(x,z)&&(referenceHeight===undefined||referenceHeight<parkingCeilingHeight(x,z,ramp.bottom)+.1))y=parkingFloorHeight(x,z,ramp.bottom);
  const cellar=cellarAt(x,z);if(cellar)y=referenceHeight!==undefined&&referenceHeight>cellar.ceiling+.05?cellar.roofLevel:cellar.floor;
+ const westCellar=westCellarAt(x,z);if(westCellar)y=referenceHeight!==undefined&&referenceHeight>westCellar.ceiling+.05?westCellar.roofLevel:westCellar.floor;
  const housing=homeWalkingHeight(x,z,ramp.bottom);if(housing!==null)y=housing;
  const wellness=wellnessWalkingHeight(x,z);if(wellness!==null)y=wellness;
  // Preserve the connected 2.NP floor when entering the main wing from the

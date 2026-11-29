@@ -52,3 +52,7 @@ Vetva `gh-pages` obsahuje obsah priečinka `dist`. V Settings → Pages nastav S
 Pre vlastnú doménu rokyta.eu nastav DNS (A: 185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153; AAAA: 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8002::153, 2606:50c0:8003::153; CNAME www → itpcs-no.github.io) a potom v Settings → Pages zadaj Custom domain `rokyta.eu` a zapni Enforce HTTPS.
 
 Kontrolný snímok bez tieňov a odrazov: `index.html#snapshot=x,y,z,tx,ty,tz` (voliteľne `&ui=idTlačidla`).
+- 3.NP dlhého krídla predĺžené nad obe koncové terasy až po čelá 2.NP: apartmány 3.01 a 3.03 dostali spálňu s kúpeľňou a šatníkom; na juhu ostáva balkónový pás.
+- Pivničné kobky rozšírené o 16 kobiek (č. 15–30) pod bývalým dolným trávnikom, ktorý je zarovnaný na úroveň západnej záhrady; vstup z dvora kobiek bez schodov. Spolu 30 kobiek.
+- Predzáhradka apartmánu 2.09 na východnej strane predného bloku namiesto chodníka a schodiska.
+

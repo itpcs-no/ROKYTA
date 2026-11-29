@@ -53,7 +53,9 @@ export function buildExterior(){
  const deckShape=new T.Shape();deckOutline.forEach(([x,z],i)=>i?deckShape.lineTo(x,-z):deckShape.moveTo(x,-z));deckShape.closePath();
  const deckGeo=new T.ExtrudeGeometry(deckShape,{depth:.24,bevelEnabled:false});deckGeo.rotateX(-Math.PI/2);const deck=new T.Mesh(deckGeo,paving);deck.position.y=levels[2]-.24;deck.castShadow=true;deck.receiveShadow=true;deck.name='Continuous balcony and end terraces';root.add(deck);
  const deckRails=[['x',-23.92,-28.85,28.85],['z',-28.85,-23.92,-10.08],['z',28.85,-23.92,-10.08],['x',-10.08,-28.85,upper.x0],['x',-10.08,upper.x1,28.85],['z',upper.x0,-12.08,-10.08],['z',upper.x1,-12.08,-10.08]];
- for(const [axis,fixed,a,b] of deckRails){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
+ // With the 3.NP built out to the ends, the end rails stop at the balcony strip.
+ const fullLength=upper.x0<=-28.8&&upper.x1>=28.8,railList=deckRails.map(r=>fullLength&&r[0]==='z'&&Math.abs(Math.abs(r[1])-28.85)<.01?['z',r[1],-23.92,upper.z0]:r).filter(r=>Math.abs(r[3]-r[2])>.05);
+ for(const [axis,fixed,a,b] of railList){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
  // Connecting stair wing; fourth floor retained from the proposed drawings.
  for(let f=0;f<3;f++){const y=levels[f];for(const x of [-4.78,5.02])facade('z',x,-10.8,-1.4,y,2.78,[[-8,1.4,1.1,1.1],[-4.5,1.65,.12,2.2]]);}cap('connector',-4.81,4.91,-12.2,-1.35,levels[3]);
  for(const x of [-4.78,4.86])facade('z',x,-9.32,-1,levels[3],2.4,[],stone);for(const z of [-9.32,-1])facade('x',z,-4.78,4.86,levels[3],2.4,z===-9.32?[[.8,1,0,2.1]]:[],stone);cap('technical-floor',-4.82,4.89,-9.35,-.96,levels[3]+2.78);
@@ -78,16 +80,15 @@ export function buildExterior(){
  const groundGeo=new T.ShapeGeometry(groundShape);groundGeo.rotateX(-Math.PI/2);groundGeo.userData.uvProjection='xz';const groundMesh=new T.Mesh(groundGeo,lawn);groundMesh.position.y=-.06;groundMesh.receiveShadow=true;groundMesh.name='Ground outside the graded hill';root.add(groundMesh);
  subtractTopSurfaces(groundMesh,[gardenBankOutline]);
  const lowerPath=box(root,0,-.01,-7.8,74,.14,4.3,paving);lowerPath.name='Lower garden walkway';
- subtractTopSurfaces(lowerPath,[rectOutline({x0:-35.5,x1:-10.5,z0:-8.8,z1:-.8})]);
+ subtractTopSurfaces(lowerPath,[rectOutline({x0:-46.5,x1:-10.5,z0:-8.8,z1:-.8})]);
  for(const side of [-1,1]){
-  const x=side<0?-23:25,soilFront=side<0?1.51:eastCellars.back;
+  const x=side<0?-23:25,soilFront=side<0?cellars.back:eastCellars.back;
   // Excavate only the new cellar footprint; the garden continues behind and
   // above the rooms, without a solid soil block sealing their doorways.
   if(side<0){
    box(root,x,1.24,(soilFront+23.5)/2,19,2.48,23.5-soilFront,earth);
    const grass=box(root,x,2.51,10.5,19,.08,26,lawn);grass.name='Západná záhrada mimo chodníkov';
    subtractTopSurfaces(grass,gardenPavedAreas.map(rectOutline));
-   box(root,x,1.22,1.51,19,2.48,.23,white);
    box(root,x,2.51,22.4,19,.13,4,paving);
   }else{
    root.add(gradedSolid({x0:sideApproach.x0,x1:sideApproach.x1,z0:soilFront,z1:gardenBlend.z0},()=>2.48,earth,'Podložie bočnej záhrady'));
@@ -122,7 +123,7 @@ export function buildExterior(){
  }
  root.add(gradedSolid(gardenInfill,gardenInfillHeight,lawn,'Doplnený terén medzi záhradou a chodníkom'));
  root.add(gradedSolid(gardenCornerJoin,gardenCornerJoinHeight,paving,'Spojenie chodníka s príjazdom pri odkvape'));
- box(root,-33,1.3,10.6,.22,2.6,26,white);
+ // The former retaining wall at x -33 is gone: the lower lawn is levelled over the cellar extension.
  root.add(buildGardenBank(ramp.bottom));
  const planting=createPlanting();
  for(let x=-32;x<34;x+=1.2){if(x<-11||x>13){planting.shrub(x,x>13?18:21);planting.shrub(x,-1.2);planting.tuft(x+.4,x>13?17.6:20.6,2.56,.16)}}
