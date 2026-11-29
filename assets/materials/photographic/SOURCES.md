@@ -18,3 +18,6 @@ Diffuse maps need sRGB decoding; normal and roughness maps are non-color data.
 The full square UV repeat corresponds to the physical scales above.
 
 Detailed local paths, original download URLs, exact byte sizes and hashes are recorded in manifest.json. Raw official file and metadata API responses are retained beside the assets.
+
+- Rooitou Park (Poly Haven, CC0), 1k HDR, sun clipped to 6.0 for ambient light only: `rooitou_park_softsun_1k.hdr`.
+- Trees: ez-tree by Daniel Greenheck (MIT), bundled as `assets/ez-tree.es.js`, licence in `assets/ez-tree.LICENSE.txt`.

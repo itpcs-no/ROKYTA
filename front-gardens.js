@@ -2,6 +2,7 @@ import * as T from 'three';
 import {surface} from './surface-materials.js';
 import {createPlanting} from './planting.js';
 import {eastGarden} from './project-geometry.js';
+import {leafSkin} from './ez-trees.js';
 
 // Private front gardens for every ground-floor flat on the garden (south) side,
 // each the full width of its flat and 5 m deep: all end on one line 18.4 m from
@@ -37,11 +38,11 @@ export function buildFrontGardens(){
  const cushion=new T.MeshStandardMaterial({color:0xd9d2c0,roughness:.95});
  const pot=new T.MeshStandardMaterial({color:0x8d8a83,roughness:.8});
  const box=(name,x,y,z,sx,sy,sz,m,solid=false)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;root.add(o);if(solid)gardenFurniture.push([x-sx/2,z-sz/2,x+sx/2,z+sz/2]);return o};
- const planting=createPlanting();
+ const planting=createPlanting(),hedgeBoxes=[];
  for(const g of frontGardens){
   const terraceDepth=Math.min(2.4,g.depth-1.2),cx=(g.x0+g.x1)/2;
   box(g.name+' · drevená terasa',cx,.045,g.z1-terraceDepth/2,g.x1-g.x0-2*hedgeWidth,.05,terraceDepth,deck);
-  for(const r of hedges(g)){const sx=r.x1-r.x0,sz=r.z1-r.z0,o=box(g.name+' · živý plot',(r.x0+r.x1)/2,.48,(r.z0+r.z1)/2,sx,.95,sz,(Math.round(r.x0*3)%2)?hedge:hedgeDark);o.geometry=new T.BoxGeometry(sx,.95,sz,Math.max(1,Math.round(sx*2)),2,Math.max(1,Math.round(sz*2)));}
+  for(const r of hedges(g)){hedgeBoxes.push({x0:r.x0,y0:.05,z0:r.z0,x1:r.x1,y1:.97,z1:r.z1});const sx=r.x1-r.x0,sz=r.z1-r.z0,o=box(g.name+' · živý plot',(r.x0+r.x1)/2,.48,(r.z0+r.z1)/2,sx,.95,sz,(Math.round(r.x0*3)%2)?hedge:hedgeDark);o.geometry=new T.BoxGeometry(sx,.95,sz,Math.max(1,Math.round(sx*2)),2,Math.max(1,Math.round(sz*2)));}
   // Low steel wicket in the hedge gap.
   box(g.name+' · bránka',g.gate,.5,g.z0+hedgeWidth/2,gateWidth-.08,.9,.03,metal);
   for(const sx of [-1,1])box(g.name+' · stĺpik bránky',g.gate+sx*gateWidth/2,.52,g.z0+hedgeWidth/2,.06,1.04,.06,metal);
@@ -53,7 +54,7 @@ export function buildFrontGardens(){
   planting.tree(g.x1-1.4,g.z0+1.4,.05,.42,true);
   for(let x=g.x0+.9;x<g.x1-.6;x+=.8)planting.tuft(x,g.z0+.75,.05,.3);
  }
- root.add(planting.finish());
+ root.add(planting.finish());root.add(leafSkin(hedgeBoxes));
  return root;
 }
 
@@ -100,6 +101,7 @@ export function buildEastGarden(){
  box('Trávnik predzáhradky',(e.hedgeX+e.x1)/2,e.level+.012,cz,e.x1-e.hedgeX,.03,len,lawn);
  box('Drevená terasa pred balkónom',-9.9,e.level+.04,cz,1.1,.05,len-.6,deck);
  const mid=cz;for(const [z0,z1] of [[e.z0,mid-.5],[mid+.5,e.z1]])box('Živý plot',e.hedgeX+.22,e.level+.48,(z0+z1)/2,.45,.95,z1-z0,hedge);
+ const eb=[[e.z0,mid-.5],[mid+.5,e.z1]].map(([z0,z1])=>({x0:e.hedgeX,y0:e.level+.02,z0,x1:e.hedgeX+.45,y1:e.level+.96,z1}));eb.push({x0:e.hedgeX,y0:e.level+.02,z0:e.z0,x1:e.x1,y1:e.level+.96,z1:e.z0+.45});root.add(leafSkin(eb,'Listy živého plotu 2.09'));
  box('Bránka',e.hedgeX+.22,e.level+.5,mid,.03,.9,.92,metal);
  box('Živý plot – čelo',(e.hedgeX+e.x1)/2,e.level+.48,e.z0+.22,e.x1-e.hedgeX,.95,.45,hedge);
  box('Záhradný stôl',-11.2,e.level+.73,3.5,.8,.04,1.2,teak);for(const dz of [-.42,.42])for(const dx of [-.68,.68])box('Záhradná stolička',-11.2+dx,e.level+.45,3.5+dz,.44,.05,.44,teak);

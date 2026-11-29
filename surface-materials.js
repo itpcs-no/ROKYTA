@@ -93,9 +93,18 @@ export function surface(kind){
     vec2 uvA=vMapUv,uvB=mat2(.8,-.6,.6,.8)*vMapUv+vec2(.37,.71);
     float blend=.5+.35*sin(vGrassWorld.x*.21+sin(vGrassWorld.z*.18));
     diffuseColor*=mix(texture2D(map,uvA),texture2D(map,uvB),blend);
-   #endif`).replace('#include <color_fragment>','#include <color_fragment>\nfloat mottling=sin(vGrassWorld.x*.19+sin(vGrassWorld.z*.13))*sin(vGrassWorld.z*.23+cos(vGrassWorld.x*.16));\ndiffuseColor.rgb*=.95+.055*mottling+.018*cos(vGrassWorld.x*.68+vGrassWorld.z*.11);');
+   #endif`).replace('#include <common>','#include <common>\nfloat gHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gHash(i),gHash(i+vec2(1,0)),f.x),mix(gHash(i+vec2(0,1)),gHash(i+vec2(1,1)),f.x),f.y);}').replace('#include <color_fragment>',`#include <color_fragment>
+    // Real lawns are never one green: drier olive patches, lusher spots and a
+    // faint mowing pattern break up the colour at every viewing distance.
+    vec2 gw=vGrassWorld.xz;
+    float broad=gNoise(gw*.045)*.6+gNoise(gw*.13)*.3+gNoise(gw*.5)*.1;
+    float fine=gNoise(gw*1.7)*.5+gNoise(gw*4.3)*.5;
+    vec3 dry=vec3(1.16,1.04,.68),lush=vec3(.82,1.0,.84);
+    diffuseColor.rgb*=mix(lush,dry,smoothstep(.35,.78,broad));
+    diffuseColor.rgb*=.86+.26*fine;
+    diffuseColor.rgb*=1.0+.035*sign(sin(gw.x*.42+gw.y*.05));`);
   };
-  m.customProgramCacheKey=()=> 'rokyta-grass-2';
+  m.customProgramCacheKey=()=> 'rokyta-grass-3';
  }
  cache.set(kind,m);return m;
 }

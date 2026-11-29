@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {surface} from './surface-materials.js';
 import {westCellars as c,levelledLawn as L,cellars} from './parking-layout.js';
+import {leafSkin} from './ez-trees.js';
 
 // Storage cellars 15–30 under the levelled former lower lawn. Two rows of eight
 // units face a 1.8 m corridor; the corridor opens to the cellar courtyard at
@@ -67,6 +68,7 @@ export function buildWestCellars(){
   for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;box('Stĺpik zábradlia',x-.02,top,z-.02,x+.02,top+1.08,z+.02,metal)}};
  rail(c.x0+.1,c.z0+.1,c.x0+.1,L.z1-.1);rail(c.x0+.1,L.z1-.1,L.x1,L.z1-.1);rail(c.x0+.1,c.z0+.1,cellars.x0,c.z0+.1);
  box('Živý plot pri hrane',c.x0+.35,2.55,c.z0+1,c.x0+.95,3.35,L.z1-.6,hedge);
+ g.add(leafSkin([{x0:c.x0+.35,y0:2.56,z0:c.z0+1,x1:c.x0+.95,y1:3.36,z1:L.z1-.6}],'Listy živého plotu pri kobkách'));
  // Paved approach in front of the entrance, flush with the cellar courtyard.
  box('Dlažba pred kobkami',c.x0,0,c.approachFront,cellars.x0,F,c.z0,paving);
  g.userData={units:westCellarUnits,area:westCellarUnits.reduce((a,u)=>a+u.area,0)};
