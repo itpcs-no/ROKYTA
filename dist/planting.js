@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {surface,surfaceTime} from './surface-materials.js';
+import {instancedTrees} from './ez-trees.js';
 
 export function createPlanting(){
  const group=new T.Group();group.name='Layered landscape planting';
@@ -18,17 +19,9 @@ export function createPlanting(){
   branch(new T.Vector3(x,y,z),new T.Vector3(x+.03,y+r*.65,z),.035,.015);
   cluster(x,y+r*.62,z,r,r*.67,r,190,.16);
  }
- function tree(x,z,y=2.55,scale=1,distant=false){
-  const trunkTop=new T.Vector3(x+.1*scale,y+3.2*scale,z+.08*scale);
-  branch(new T.Vector3(x,y,z),trunkTop,.17*scale,.08*scale);
-  for(let i=0;i<11;i++){
-   const angle=i*2.399+(rnd()-.5)*.4,reach=(.85+rnd())*scale,cy=y+(2.8+rnd()*1.6)*scale;
-   const end=new T.Vector3(x+Math.cos(angle)*reach,cy,z+Math.sin(angle)*reach);
-   const origin=new T.Vector3(x+.04,y+(1.7+rnd()*1.25)*scale,z+.04);
-   branch(origin,end,.05*scale,.014*scale);
-   cluster(end.x,end.y,end.z,(.85+rnd()*.25)*scale,.7*scale,.85*scale,distant?120:390,.18,scale*(distant?1.8:1));
-  }
- }
+ // Site trees are grown with the shared ez-tree species and drawn as instances.
+ const siteTrees=[];
+ function tree(x,z,y=2.55,scale=1,distant=false){siteTrees.push({x,y,z,height:(distant?6.5:7.2)*scale*(.9+rnd()*.25),rotation:rnd()*6.283,tint:rnd(),variant:Math.floor(rnd()*6)})}
  function tuft(x,z,y=.02,size=.2){
   for(let i=0;i<24;i++){dummy.position.set(x+(rnd()-.5)*size,y,z+(rnd()-.5)*size);dummy.rotation.set((rnd()-.5)*.35,rnd()*6.28,(rnd()-.5)*.5);dummy.scale.set(.015+rnd()*.025,size*(.65+rnd()),1);dummy.updateMatrix();grasses.push(dummy.matrix.clone())}
  }
@@ -49,7 +42,8 @@ export function createPlanting(){
   const crowns=new T.InstancedMesh(leafGeo,foliage,leaves.length);crowns.name='Instanced leaves';leaves.forEach((l,i)=>{crowns.setMatrixAt(i,l.matrix);crowns.setColorAt(i,l.color)});crowns.castShadow=true;crowns.receiveShadow=true;crowns.computeBoundingSphere();group.add(crowns);
   const branchGeo=new T.CylinderGeometry(.46,1,1,8);const trunks=new T.InstancedMesh(branchGeo,surface('bark'),branches.length);branches.forEach((b,i)=>trunks.setMatrixAt(i,b.matrix));trunks.castShadow=true;trunks.receiveShadow=true;trunks.computeBoundingSphere();group.add(trunks);
   if(grasses.length){const blade=new T.BufferGeometry();blade.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,.18,.55,.07,0,1,.2],3));blade.setIndex([0,1,2,0,2,3]);blade.computeVertexNormals();const m=new T.MeshStandardMaterial({color:0x69764d,roughness:1,side:T.DoubleSide});const tufts=new T.InstancedMesh(blade,m,grasses.length);grasses.forEach((a,i)=>tufts.setMatrixAt(i,a));tufts.receiveShadow=true;tufts.computeBoundingSphere();group.add(tufts)}
-  group.userData.leafCount=leaves.length;return group;
+  if(siteTrees.length)group.add(instancedTrees(siteTrees,'Stromy v areáli'));
+ group.userData.leafCount=leaves.length;return group;
  }
  return {shrub,tree,tuft,finish};
 }
