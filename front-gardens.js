@@ -92,7 +92,7 @@ export function buildEntrances(){
 // runs the full length of the flat, behind its balcony, with a hedge and gate.
 export function buildEastGarden(){
  const e=eastGarden,root=new T.Group();root.name='Predzáhradka apartmánu 2.09 (východná strana)';
- const earth=new T.MeshStandardMaterial({color:0x6b5a45,roughness:1}),lawn=new T.MeshStandardMaterial({color:0x5f8a3e,roughness:.95});
+ const earth=new T.MeshStandardMaterial({color:0x6b5a45,roughness:1}),lawn=surface('grass');
  const hedge=new T.MeshStandardMaterial({color:0x3f5f31,roughness:.95}),deck=surface('wood').clone();deck.color.set(0xa98463);
  const metal=new T.MeshStandardMaterial({color:0x343b3d,metalness:.6,roughness:.4}),teak=surface('wood').clone();teak.color.set(0x9c7650);
  const box=(name,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;root.add(o);return o};

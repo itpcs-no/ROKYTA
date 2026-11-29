@@ -3,10 +3,10 @@ import * as T from 'three';
 // Adult walker, 1.78 m, built from smooth capsules and lathe-turned shapes:
 // jointed hips, knees, shoulders and elbows give a natural gait. Faces -z;
 // the soles sit exactly at y=0.
-export function createWalker(){
+export function createWalker(look={}){
  const root=new T.Group();root.name='Postava chodca';
  const mat=(c,r=.7,extra={})=>new T.MeshStandardMaterial({color:c,roughness:r,...extra});
- const skin=mat(0xc99a7e,.55),hair=mat(0x3a2a20,.8),jacket=mat(0x2f4250,.75),shirt=mat(0xe9e6df,.85),jeans=mat(0x3c5576,.8),shoe=mat(0xf1f0ec,.5),sole=mat(0x5c5f61,.9),belt=mat(0x2a2522,.5),eye=mat(0x1d1d1d,.3);
+ const skin=mat(look.skin??0xc99a7e,.55),hair=mat(look.hair??0x3a2a20,.8),jacket=mat(look.jacket??0x2f4250,.75),shirt=mat(look.shirt??0xe9e6df,.85),jeans=mat(look.jeans??0x3c5576,.8),shoe=mat(look.shoe??0xf1f0ec,.5),sole=mat(0x5c5f61,.9),belt=mat(0x2a2522,.5),eye=mat(0x1d1d1d,.3);
  const add=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
  const capsule=(r,len)=>new T.CapsuleGeometry(r,len,6,14);
  const lathe=(profile,seg=28)=>new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),seg);
