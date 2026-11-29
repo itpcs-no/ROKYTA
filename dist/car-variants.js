@@ -27,6 +27,19 @@ const trimMat=new T.MeshStandardMaterial({color:0x1f2325,roughness:.6});
 const glassMat=new T.MeshPhysicalMaterial({color:0x1d2a30,metalness:.2,roughness:.06,clearcoat:1,transparent:true,opacity:.86});
 const headMat=new T.MeshStandardMaterial({color:0xf3f5f6,emissive:0xfff6e0,emissiveIntensity:.5,roughness:.15});
 const plateMat=new T.MeshStandardMaterial({color:0xe6e9e6,roughness:.5});
+// Smooth shading across the body panels while keeping real creases: each vertex
+// takes the average normal of the faces around its position whose direction is
+// within the crease angle of its own face.
+function smoothNormals(g,crease){
+ const p=g.attributes.position,n=p.count,face=new Float32Array(n*3),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),key=i=>`${Math.round(p.getX(i)*500)},${Math.round(p.getY(i)*500)},${Math.round(p.getZ(i)*500)}`;
+ for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);const fn=b.sub(a).cross(c.sub(a)).normalize();for(let k=0;k<3;k++)face.set([fn.x,fn.y,fn.z],(i+k)*3)}
+ const groups=new Map();for(let i=0;i<n;i++){const k=key(i);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
+ const out=new Float32Array(n*3),cos=Math.cos(crease);
+ for(const list of groups.values())for(const i of list){let x=0,y=0,z=0;const fx=face[i*3],fy=face[i*3+1],fz=face[i*3+2];
+  for(const j of list){const d=fx*face[j*3]+fy*face[j*3+1]+fz*face[j*3+2];if(d>=cos){x+=face[j*3];y+=face[j*3+1];z+=face[j*3+2]}}
+  const l=Math.hypot(x,y,z)||1;out[i*3]=x/l;out[i*3+1]=y/l;out[i*3+2]=z/l}
+ g.setAttribute('normal',new T.BufferAttribute(out,3));
+}
 function extrude(points,k,width,bevel,material,arches=false){
  const s=new T.Shape();points.forEach(([u,v],i)=>{const x=u*k.L,y=v*k.H;i?s.lineTo(x,y):s.moveTo(x,y)});
  if(arches){
@@ -36,6 +49,11 @@ function extrude(points,k,width,bevel,material,arches=false){
  s.closePath();
  const g=new T.ExtrudeGeometry(s,{depth:width-2*bevel,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel*.9,bevelSegments:3,curveSegments:4});
  g.rotateY(Math.PI/2);g.translate(-(width-2*bevel)/2,0,0);
+ // Rounded flanks and a glasshouse that leans inwards (tumblehome) instead of
+ // vertical slab sides, so the bodies read as cars rather than boxes.
+ const pos=g.attributes.position,beltY=k.belt*k.H;
+ for(let i=0;i<pos.count;i++){const y=pos.getY(i),u=y/k.H;let f=1-.07*Math.pow((u-.42)/.58,2);if(y>beltY)f*=1-.2*Math.min(1,(y-beltY)/((1-k.belt)*k.H));pos.setX(i,pos.getX(i)*f)}
+ smoothNormals(g,.75);
  const m=new T.Mesh(g,material);m.castShadow=true;m.receiveShadow=true;return m;
 }
 export function createGenericCar(kindName,color,index=0){
