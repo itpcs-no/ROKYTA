@@ -30,17 +30,18 @@ def setf(c,font=N,fmt=None,fill=None):
     if fill: c.fill=fill
 
 # ---------------- Predpoklady
-P=sheet('Predpoklady','Predpoklady – apartmány Rokyta (Pezinok)','Modré čísla so žltým podkladom sú vstupy – zmeňte ich a celý zošit sa prepočíta. Ceny bez DPH, ak nie je uvedené inak.',[58,16,90])
+P=sheet('Predpoklady','Predpoklady – apartmány Rokyta (Pezinok)','Žlté bunky sú vstupy – zmeňte ich a celý zošit sa prepočíta. Všetky ceny sú bez DPH okrem predajných cien bytov.',[58,16,90])
 hdr(P,4,['Predpoklad','Hodnota','Zdroj / zdôvodnenie'])
 pre=[
  ('kupa','Kúpna cena nehnuteľnosti (€)',2100000,EUR,'Zadanie používateľa: cena objektu 2,1 mil. €. Predpoklad: predaj budovy staršej ako 5 rokov je od DPH oslobodený (overiť).'),
+ ('zlava','Zľava na vstupné náklady prerábky (všetky položky okrem kúpy)',0.18,PCT,'Zadanie: znížiť vstupnú cenu prerábky o 18 % na všetky položky. Kúpna cena a právne služby sa nemenia.'),
  ('pravne','Právne služby, kataster, due diligence (% z kúpnej ceny)',0.01,PCT,'[E] odhad.'),
  ('hpp','Hrubá podlahová plocha existujúcej budovy HPP (m²)',3250,M2,'Súčet pôdorysov 1.–3. NP z modelu (rovnaká hodnota ako v rozpočte Senior centra).'),
  ('nadst','Nadstavba nad garážou – hrubá plocha (m²)',84,M2,'Pôvodná garáž 10,75 × 7,85 m (súradnice z pôvodného projektu); nový apartmán N.01, v 3D modeli zatiaľ nie je.'),
  ('cena','Základná predajná cena bytu (€/m² s DPH)',4000,EUR,'Novostavby 2-izb. ~50 m² v Pezinku sa v 11/2026 ponúkajú za 4 139–4 480 €/m² (nehnutelnosti.sk). Prestavba staršej budovy a väčšie byty → zvolená nižšia základná cena.'),
- ('park','Parkovacie miesto (€ s DPH)',9000,EUR,'Projekt Zelené Nivy, Pezinok, 11/2026: parkovacie státie 9 000 € (nehnutelnosti.sk).'),
- ('npark','Počet predajných parkovacích miest',30,'0','Pôvodné parkovanie 22 + 8 miest vo svahu.'),
- ('kobka','Pivničná kobka (€ s DPH)',3000,EUR,'[E] odhad; 30 kobiek v modeli.'),
+ ('park','Predajná garáž (€ bez DPH)',9000,EUR,'Referencia: parkovacie státie v projekte Zelené Nivy, Pezinok, 11/2026, 9 000 € (nehnutelnosti.sk). Cena garáže nie je overená – upraviť podľa ponuky.'),
+ ('npark','Počet predajných garáží',30,'0','Garáže v rozsahu podľa modelu (pôvodné parkovanie 22 + 8 miest vo svahu zostáva ako parkovanie).'),
+ ('kobka','Pivničná kobka (€ bez DPH)',3000,EUR,'[E] odhad; 30 kobiek v modeli.'),
  ('nkobka','Počet predajných kobiek',30,'0','Model: 30 kobiek (rozšírené o 16 pod dolným trávnikom).'),
  ('dph','Sadzba DPH pri predaji nových bytov',0.23,PCT,'Základná sadzba 23 %; predaj bytu je oslobodený až po 5 rokoch od kolaudácie (slovensko.sk). Investor je platiteľ DPH a DPH zo stavby si odpočíta.'),
  ('proj','Projektová dokumentácia a inžiniering (% zo stavby)',0.07,PCT,'[E] DÚR/DSP/DRS, statika, požiarna ochrana, interiér.'),
@@ -112,12 +113,12 @@ Bt.cell(rt+3,1,'Byt správcu (28,6 m²) a kancelária správcu (22,4 m²) sa nep
 # ---------------- generic item sheet
 def items(name,title,sub,rows,src_col=True):
     ws=sheet(name,title,sub,[22,64,9,11,13,15,70])
-    hdr(ws,4,['Skupina','Položka','Jedn.','Množstvo','Cena/jedn. €','Spolu €','Zdôvodnenie / zdroj ceny'])
+    hdr(ws,4,['Skupina','Položka','Jedn.','Množstvo','Cena/jedn. € (pred zľavou)','Spolu € bez DPH (po zľave)','Zdôvodnenie / zdroj ceny'])
     for i,(g,it,u,q,p,z) in enumerate(rows,5):
         ws.cell(i,1,g).font=N; ws.cell(i,2,it).font=N; ws.cell(i,3,u).font=N
         x=ws.cell(i,4,q); setf(x,LINK if isinstance(q,str) else IN,'#,##0.0' if not isinstance(q,str) else '#,##0.0',None if isinstance(q,str) else Y)
         y=ws.cell(i,5,p); setf(y,IN,EUR,Y)
-        ws.cell(i,6,'=D%d*E%d'%(i,i)).number_format=EUR
+        ws.cell(i,6,'=D%d*E%d*(1-%s)'%(i,i,PR['zlava'])).number_format=EUR
         ws.cell(i,7,z).font=N; ws.cell(i,7).alignment=Alignment(wrap_text=True)
     e=4+len(rows); t=e+1
     ws.cell(t,2,'Spolu (bez DPH)').font=B
@@ -201,7 +202,7 @@ E_TOT=items('Areál a FV','Vonkajšie úpravy a fotovoltika (bez DPH)','Areál, 
 
 # ---------------- Vybavenie
 V=sheet('Vybavenie','Štandardný nábytok a vybavenie bytov','Byty sa predávajú zariadené v štandarde (úroveň IKEA/Möbelix). Počet kusov podľa počtu spální a kúpeľní z hárka Byty. Ceny bez DPH.',[52,13,14,14,16,60])
-hdr(V,4,['Položka','Cena/ks €','Počet na byt','Počet spolu','Spolu €','Zdroj / poznámka'])
+hdr(V,4,['Položka','Cena/ks € (pred zľavou)','Počet na byt','Počet spolu','Spolu € bez DPH (po zľave)','Zdroj / poznámka'])
 cat=[
  ('Kuchynská linka so spotrebičmi (rúra, varná doska, digestor, chladnička, umývačka), montáž',5200,'=1','IKEA METOD: kompletné zostavy 4 306–7 141 € (ikea.com/be, 2026); montáž ~115 €/bm.'),
  ('Jedálenský stôl a 4 stoličky',600,'=1','[E]'),
@@ -236,7 +237,7 @@ for i,(it,p,k,z) in enumerate(cat,5):
         x=V.cell(i,2,p); setf(x,IN,EUR,Y)
         V.cell(i,4,qty[k]).font=LINK
         V.cell(i,3,'=D%d/%s'%(i,BY['count'])).number_format='0.0'
-        V.cell(i,5,'=B%d*D%d'%(i,i)).number_format=EUR
+        V.cell(i,5,'=B%d*D%d*(1-%s)'%(i,i,PR['zlava'])).number_format=EUR
     V.cell(i,6,z).font=N
 e=4+len(cat); t=e+1
 V.cell(t,1,'Spolu (bez DPH)').font=B; x=V.cell(t,5,'=SUM(E5:E%d)'%e); setf(x,B,EUR)
@@ -258,27 +259,27 @@ rows=[
  ('Projekt a inžiniering','=(B6+B7+B8)*%s'%PR['proj'],'',''),
  ('Stavebný dozor a BOZP','=(B6+B7+B8)*%s'%PR['dozor'],'',''),
  ('Rezerva','=(B6+B7+B8)*%s'%PR['rez'],'',''),
- ('Posudky, poplatky, kolaudácia','=%s'%PR['posudky'],'',''),
+ ('Posudky, poplatky, kolaudácia','=%s*(1-%s)'%(PR['posudky'],PR['zlava']),'',''),
  ('Štandardný nábytok a vybavenie bytov','=%s*%s'%(V_TOT,PR['nabytok']),'',''),
  ('Marketing a predaj','=B26*%s'%PR['mkt'],'',''),
  ('Investícia bez financovania','=SUM(B4:B14)','','t'),
  ('FINANCOVANIE',None,None,'h'),
  ('Vlastné zdroje','=B15*%s'%PR['vlastne'],'',''),
- ('Zálohy kupujúcich z predpredaja','=B25*%s*%s'%(PR['presale'],PR['zaloha']),'','Zálohy sú s DPH; zjednodušene sa započítavajú celé.'),
+ ('Zálohy kupujúcich z predpredaja','=B24*%s*%s'%(PR['presale'],PR['zaloha']),'','Zálohy sú s DPH; zjednodušene sa započítavajú celé.'),
  ('Developerský úver (zvyšok)','=MAX(0,B15-B17-B18)','',''),
  ('Úroky z úveru','=B19*%s*%s/12*%s'%(PR['urok'],PR['mesiace'],PR['cerpanie']),'',''),
  ('Poplatky banky','=B19*%s'%PR['poplatok'],'',''),
  ('Investícia celkom vrátane financovania','=B15+B20+B21','','t'),
  ('TRŽBY',None,None,'h'),
- ('Predaj bytov s DPH','=%s'%BY['gross'],'',''),
- ('Predaj bytov, parkovania a kobiek s DPH','=B24+%s*%s+%s*%s'%(PR['park'],PR['npark'],PR['kobka'],PR['nkobka']),'',''),
- ('Tržby bez DPH','=B25/(1+%s)'%PR['dph'],'',''),
+ ('Predaj bytov s DPH (predajná cena)','=%s'%BY['gross'],'',''),
+ ('Garáže a pivničné kobky bez DPH','=%s*%s+%s*%s'%(PR['park'],PR['npark'],PR['kobka'],PR['nkobka']),'',''),
+ ('Tržby bez DPH (byty + garáže a kobky)','=B24/(1+%s)+B25'%PR['dph'],'',''),
  ('VÝSLEDOK',None,None,'h'),
  ('Zisk pred daňou','=B26-B22','',''),
  ('Marža zo tržieb','=IF(B26=0,0,B28/B26)','',''),
  ('Návratnosť vlastných zdrojov (za celý projekt)','=IF(B17=0,0,B28/B17)','',''),
- ('Bod zvratu – potrebná priemerná cena bytu s DPH (€/m²)','=((B22-B14)/(1-%s)-(%s*%s+%s*%s)/(1+%s))*(1+%s)/%s'%(PR['mkt'],PR['park'],PR['npark'],PR['kobka'],PR['nkobka'],PR['dph'],PR['dph'],BY['area']),'','Zisk = 0; marketing sa prepočíta s cenou. Úroky sú pri bode zvratu zjednodušene nemenné.'),
- ('Odporúčaná priemerná cena s DPH pre cieľovú maržu (€/m²)','=((B22-B14)/(1-%s-%s)-(%s*%s+%s*%s)/(1+%s))*(1+%s)/%s'%(PR['mkt'],PR['marza'],PR['park'],PR['npark'],PR['kobka'],PR['nkobka'],PR['dph'],PR['dph'],BY['area']),'','Cenník pre maržu z hárka Predpoklady.'),
+ ('Bod zvratu – potrebná priemerná cena bytu s DPH (€/m²)','=((B22-B14)/(1-%s)-B25)*(1+%s)/%s'%(PR['mkt'],PR['dph'],BY['area']),'','Zisk = 0; marketing sa prepočíta s cenou. Úroky sú pri bode zvratu zjednodušene nemenné.'),
+ ('Odporúčaná priemerná cena s DPH pre cieľovú maržu (€/m²)','=((B22-B14)/(1-%s-%s)-B25)*(1+%s)/%s'%(PR['mkt'],PR['marza'],PR['dph'],BY['area']),'','Cenník pre maržu z hárka Predpoklady.'),
  ('Priemerná predajná cena bytu s DPH (€/m²)','=%s/%s'%(BY['gross'],BY['area']),'',''),
  ('Investícia na m² predajnej plochy bytov','=B22/%s'%BY['area'],'',''),
 ]
@@ -331,7 +332,7 @@ dd=[
  ('Tepelné čerpadlá a VZT','Viessmann, Vaillant, Daikin, Stiebel Eltron – certifikovaní inštalatéri','Ponuka podľa projektu','—','150 000 € + rozvody [E]'),
  ('Bazén a zastrešenie','Bazénové firmy BA kraja (napr. dodávateľ rekonštrukcie kúpaliska v Pezinku – overiť v CRZ), výrobcovia teleskopických zastrešení','Rekonštrukcia letného kúpaliska Pezinok – zmluva v CRZ','crz.gov.sk','Hárok Bazén a wellness [E]'),
  ('Financovanie','Tatra banka, Slovenská sporiteľňa, VÚB, ČSOB, Prima banka (pobočka Pezinok)','Priemerná sadzba nových hypoték 3,9 % (9/2026)','Finančný kompas / NBS','Developerský úver 5,5 % [E]'),
- ('Predaj','Realitné kancelárie s novostavbami v Pezinku alebo vlastný predaj','Novostavby Pezinok 4 139–4 480 €/m², parkovanie 9 000 €','nehnutelnosti.sk – ponuky 11/2026','4 000 €/m² základ'),
+ ('Predaj','Realitné kancelárie s novostavbami v Pezinku alebo vlastný predaj','Novostavby Pezinok 4 139–4 480 €/m²; garáž referencia 9 000 € (parkovacie státie)','nehnutelnosti.sk – ponuky 11/2026','4 000 €/m² základ'),
 ]
 for i,row in enumerate(dd,5):
     for j,v in enumerate(row,1):

@@ -29,7 +29,7 @@ S=wb['Súhrn']; g=lambda r:S.cell(r,2).value
 def mil(v): return ('%.2f'%(v/1e6)).replace('.',',').replace('-','−')+' mil. €'
 def eur(v): return '{:,.0f} €'.format(v).replace(',',' ')
 facts=[(mil(g(22)),'investícia celkom bez DPH vrátane kúpy 2,1 mil. € a financovania'),
-       (mil(g(26)),'tržby bez DPH (26 bytov, 30 parkovacích miest, 30 kobiek)'),
+       (mil(g(26)),'tržby bez DPH (26 bytov, 30 garáží, 30 pivničných kobiek)'),
        (mil(g(28)),'zisk pred daňou pri základnej cene 4 000 €/m²'),
        (eur(g(33)).replace(' €',' €/m²'),'priemerná predajná cena s DPH'),
        (eur(g(31)).replace(' €',' €/m²'),'bod zvratu – potrebná priemerná cena s DPH'),
