@@ -28,8 +28,7 @@ else:
     shutil.copy2(GHP+'/CNAME',d+'/CNAME'); shutil.copy2(GHP+'/.nojekyll',d+'/.nojekyll')
     # staré odkazy rokyta.eu/#snapshot=… → /apartmany/
     lp=open(d+'/index.html',encoding='utf-8').read()
-    red='<script>if(location.hash.length>1)location.replace("apartmany/"+location.hash)</script>'
-    lp=lp.replace('</head>',red+'</head>',1)
+    # presmerovanie starých odkazov je už v pages/index.html
     for f in glob.glob(d+'/**/*.html',recursive=True):
         if f.endswith('model.html'): continue
         s=open(f,encoding='utf-8').read() if f!=d+'/index.html' else lp
