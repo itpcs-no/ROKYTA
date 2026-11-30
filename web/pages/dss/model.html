@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senior centrum Rokyta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: pokojný, presný architektonický list – starostlivosť o seniorov, nie marketing.
+   IDEA: model na stole architekta – otočný dom s odnímateľnými podlažiami a farebnými funkciami.
+   PICTURE: celý 3D areál cez celú plochu, podlažia sa dajú odkryť zhora.
+   COLOUR and TYPE: teplá biela, čierna, betón #d8d8d4, akcent tehlová #b5482b (len nové konštrukcie a výber); Hanken Grotesk.
+   LAYOUT: scéna vľavo cez celú výšku, vpravo úzky stĺpec s číslami, legendou a zoznamom miestností; na mobile spodný panel. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f2ed,#171716);--panel:light-dark(#ffffff,#21211f);--ink:light-dark(#1d1d1b,#ecebe6);--ink2:light-dark(#5f5e58,#a9a8a1);
+ --line:light-dark(#dcd9d0,#3a3935);--concrete:light-dark(#e6e4dd,#2b2b28);--acc:#b5482b;--accInk:#fff;--sel:light-dark(#1d1d1b,#ecebe6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stage{position:fixed;inset:0 380px 0 0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;line-height:1.25;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.lb b{font-weight:600}
+.lb i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.lb.sel{background:var(--sel);color:var(--panel);border-color:var(--sel)}
+.lb.ft{background:#1d1d1b;color:#fff;border:2px solid #fff;font-size:12px;font-weight:600;border-radius:999px;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+.top>*{pointer-events:auto}
+.card{background:var(--panel);border-radius:10px;box-shadow:0 8px 30px rgba(20,20,18,.12);padding:9px 14px}
+.card h1{font-size:19px;line-height:1.1;margin:0;font-weight:700;letter-spacing:.005em}
+.card p{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
+.seg{display:flex;gap:2px;background:var(--panel);border-radius:10px;padding:4px;box-shadow:0 8px 30px rgba(20,20,18,.12);flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:7px;padding:8px 12px;min-height:40px;font-weight:500;white-space:nowrap}
+.seg button:hover{background:var(--concrete)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.bot{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.bot>*{pointer-events:auto}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;min-height:40px;font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.compass{position:absolute;right:14px;top:14px;width:54px;height:54px;border-radius:50%;background:var(--panel);box-shadow:0 8px 30px rgba(20,20,18,.12);display:grid;place-items:center}
+.compass svg{width:46px;height:46px}
+#side{position:fixed;top:0;right:0;bottom:0;width:380px;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:20px 20px 40px}
+#side h2{font-size:24px;line-height:1.1;margin:0 0 6px;font-weight:700;text-wrap:balance}
+#side h3{font-size:13px;margin:22px 0 8px;font-weight:600;color:var(--ink2)}
+.lead{font-size:14.5px;color:var(--ink2);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--concrete);border-radius:8px;padding:9px 10px}
+.kpi b{display:block;font-size:24px;line-height:1.05;font-weight:700}
+.kpi span{font-size:12px;color:var(--ink2)}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:13.5px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
+.leg em{font-style:normal;color:var(--ink2);text-align:right;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;padding:7px 6px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer;border-radius:6px}
+.list li:hover{background:var(--concrete)}
+.list li.sel{background:var(--ink);color:var(--panel)}
+.list li .id{font-variant-numeric:tabular-nums;color:inherit;opacity:.7}
+.list li .a{white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--ink2);margin-top:14px;line-height:1.45}
+#info{position:absolute;left:14px;bottom:66px;max-width:330px;display:none}
+#info b{font-size:16px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#err{position:absolute;inset:auto 14px 70px 14px;display:none;background:#a52a2a;color:#fff;padding:10px 14px;border-radius:8px}
+@media (max-width:820px){
+ #stage{inset:0 0 44vh 0}
+ #side{top:56vh;width:auto;left:0;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0}
+ .card p{display:none}.card h1{font-size:16px}
+ .seg button{padding:6px 9px;font-size:13.5px}
+ .compass{display:none}
+ #info{bottom:60px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="labels"></div>
+ <div class="top">
+  <div class="card"><h1>Senior centrum Rokyta</h1><p>Návrh prestavby nad nosnými stenami · 47 lôžok</p></div>
+  <div class="seg" id="floors" role="group" aria-label="Podlažie">
+   <button data-f="0" aria-pressed="true">Areál</button>
+   <button data-f="1" aria-pressed="false">1. NP + technická pivnica</button>
+   <button data-f="2" aria-pressed="false">2. NP</button>
+   <button data-f="3" aria-pressed="false">3. NP</button>
+  </div>
+ </div>
+ <div class="compass" title="Sever"><svg viewBox="-23 -23 46 46" id="cmp"><g id="cmpg"><path d="M0,-11 L4,0 L0,-2 L-4,0Z" fill="#b5482b"/><path d="M0,11 L4,0 L0,2 L-4,0Z" fill="#999"/></g><text id="cmpN" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor">S</text></svg></div>
+ <div class="bot">
+  <button class="chip" id="cTop" aria-pressed="false">Pohľad zhora</button>
+  <button class="chip" id="cColors" aria-pressed="true">Farby funkcií</button>
+  <button class="chip" id="cChanges" aria-pressed="false">Zvýrazniť zásahy</button>
+  <button class="chip" id="cLabels" aria-pressed="true">Popisy</button>
+  <button class="chip" id="cSite" aria-pressed="true">Okolie</button>
+ </div>
+ <div class="card" id="info"></div>
+ <div id="err"></div>
+</div>
+<aside id="side">
+ <h2 id="sTitle">Senior centrum pre 47 obyvateľov</h2>
+ <p class="lead" id="sLead"></p>
+ <div class="kpis" id="kpis"></div>
+ <h3 id="hLeg">Funkcie a plochy</h3>
+ <div class="leg" id="leg"></div>
+ <h3 id="hList">Zoznam</h3>
+ <ul class="list" id="list"></ul>
+ <p class="note" id="note"></p>
+</aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA={"cat":{"izba":["Izby obyvateľov","#e9c58f"],"spol":["Spoločenské priestory","#9cc7a4"],"jed":["Jedáleň","#b7d68a"],"kuch":["Kuchyňa a zázemie","#f0a986"],"cvic":["Cvičenie a rehabilitácia","#8fc3de"],"zdrav":["Zdravotná starostlivosť","#c8b4e2"],"admin":["Kancelária a vedenie","#e6d36e"],"pers":["Personál","#d9b6a3"],"sklad":["Sklady","#c4beb3"],"hyg":["Hygiena a WC","#a9d3d0"],"kom":["Chodby a haly","#efefea"],"vert":["Schodisko a výťah","#d7d7d2"],"tech":["Technika","#b9b9b9"],"ext":["Lodžie a terasy","#dfeccf"]},"site":{"plateau":{"x0":-14,"x1":72,"y0":-24,"y1":0.0},"slope":{"y0":-24,"y1":-31,"z0":0.0,"z1":-2.6},"meadow":{"y0":-31,"y1":-62,"z0":-2.6,"z1":-4.8},"court":{"y0":12.8,"y1":21.35,"z":0.0},"north_lawn":{"y0":21.35,"y1":62.6,"z":2.78},"plateau_n":{"y0":62.6,"z":6.1},"road":[[90.5,54.45],[0.5,54.45],[-11.5,53.85],[-18.5,50.85],[-23.0,45.35],[-25.0,37.85],[-25.5,28.85]],"drive":{"x0":27.7,"x1":34.1,"y0":48.4,"y1":52.0},"forecourt":{"x0":26.6,"x1":35.5,"y0":40.7,"y1":48.55},"apron":{"x0":35.5,"x1":46.0,"y0":40.7,"y1":44.6},"service_drive":{"x0":38.5,"x1":43.5,"y0":44.6,"y1":52.0},"walk":[[17.0,26.6,40.7,43.2]],"ramp":{"x0":69.0,"x1":73.2,"y0":21.35,"y1":52.0,"z1":2.9},"kobky":[[-13.0,21.4,14],[36.1,74.0,14]],"sklad":{"cx":-24.9,"cy":21.5,"L":13.0,"W":7.2}},"features":[["terrace","Terasa zimnej záhrady",-1.0,24.3,-3.2,0.0],["terrace","Terasa ergodielne",24.3,33.7,-3.2,3.0],["terrace","Terasa klubovne a spoločenskej sály",33.7,49.3,-4.0,3.0],["terrace","Terasa pre personál (šatne)",49.3,60.5,-1.5,3.0],["pergola","Altánok s pergolou 6 × 4 m",26.0,32.0,-17.0,-13.0],["fitness","Vonkajšie fitness stroje pre seniorov (6 ks)",6.0,19.0,-11.0,-6.5],["boccia","Petangové / boccia ihrisko 15 × 4 m",38.0,53.0,-18.5,-14.5],["beds","Vyvýšené záhony – záhradná terapia (h 0,75 m)",36.0,50.0,-10.0,-7.0],["sensory","Senzorická a aromatická záhrada",0.0,9.0,-21.0,-15.0],["fountain","Vodný prvok s pitnou fontánkou",22.0,24.6,-8.5,-6.0],["ramp","Rampa 1:20 a schody na dolnú lúku",56.0,63.0,-31.0,-24.0],["canopy","Prístrešok nad hlavným vstupom (výstup z auta, sanitka)",26.8,31.4,40.8,44.4],["bikes","Prístrešok – bicykle a elektrické vozíky",12.5,16.3,41.0,43.4],["waste","Stojisko odpadu kuchyne (chladený box)",41.0,45.0,31.5,35.5],["waste","Stojisko odpadu a špinavej bielizne – západný dvor",57.0,61.0,14.0,18.0],["loading","Zásobovanie kuchyne – servisný vjazd, príjem tovaru",36.0,45.5,41.0,44.4],["escape","Únikové schodisko (oceľové) – východ",-3.2,-0.1,6.0,9.4],["escape","Únikové schodisko (oceľové) – západ",57.9,61.0,6.0,9.4]],"parking":{"sunken":{"x0":-14.0,"x1":59.0,"y0":57.0,"y1":62.25,"gap":[27.1,30.9],"per":3.0,"z":3.0,"stalls":[[-14.0,-11.0],[-11.0,-8.0],[-8.0,-5.0],[-5.0,-2.0],[-2.0,1.0],[1.0,4.0],[4.0,7.0],[7.0,10.0],[10.0,13.0],[13.0,16.0],[16.0,19.0],[19.0,22.0],[22.0,25.0],[30.9,33.9],[33.9,36.9],[36.9,39.9],[39.9,42.9],[42.9,45.9],[45.9,48.9],[48.9,51.9],[51.9,54.9],[54.9,57.9]]},"bend":{"c":[-14.0,46.35],"r0":9.4,"r1":14.6,"a0":108.0,"da":11.0,"n":8,"z":3.0},"ztp":{"x0":18.0,"x1":25.0,"y0":43.4,"y1":48.4,"n":2,"z":2.78}},"floors":{"1":{"z":0.0,"walls":[{"x0":0.0,"x1":0.45,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":4.75,"x1":5.05,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":9.65,"x1":9.95,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":14.55,"x1":14.85,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":19.45,"x1":19.75,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":23.9,"x1":24.3,"y0":0.0,"y1":0.45,"k":"exist"},{"x0":0.0,"x1":0.45,"y0":0.0,"y1":1.0,"k":"exist"},{"x0":0.0,"x1":0.45,"y0":2.4,"y1":5.0,"k":"exist"},{"x0":0.0,"x1":0.45,"y0":6.8,"y1":12.7,"k":"exist"},{"x0":0.0,"x1":3.6,"y0":12.3,"y1":12.7,"k":"exist"},{"x0":6.25,"x1":6.45,"y0":12.3,"y1":12.7,"k":"exist"},{"x0":9.2,"x1":14.0,"y0":12.3,"y1":12.7,"k":"exist"},{"x0":15.8,"x1":19.0,"y0":12.3,"y1":12.7,"k":"exist"},{"x0":20.8,"x1":24.3,"y0":12.3,"y1":12.7,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":0.0,"y1":10.6,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":12.2,"y1":12.8,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":10.6,"y1":12.2,"k":"cut"},{"x0":27.15,"x1":27.55,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":30.43,"x1":30.83,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":33.4,"x1":34.0,"y0":3.0,"y1":10.6,"k":"exist"},{"x0":33.4,"x1":34.0,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":33.4,"x1":34.0,"y0":10.6,"y1":12.35,"k":"cut"},{"x0":38.33,"x1":39.03,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":40.78,"x1":42.38,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":46.23,"x1":46.93,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":48.68,"x1":50.28,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":54.12,"x1":54.83,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":56.58,"x1":57.75,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":34.0,"x1":36.15,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":36.62,"x1":38.18,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":39.62,"x1":40.78,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":42.93,"x1":44.08,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":44.53,"x1":46.08,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":47.53,"x1":48.68,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":50.83,"x1":51.98,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":52.43,"x1":52.6,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":54.0,"x1":55.43,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":56.58,"x1":57.75,"y0":12.35,"y1":12.8,"k":"exist"},{"x0":41.4,"x1":41.85,"y0":3.0,"y1":10.65,"k":"exist"},{"x0":41.4,"x1":41.85,"y0":12.3,"y1":12.8,"k":"exist"},{"x0":41.4,"x1":41.85,"y0":10.65,"y1":12.3,"k":"cut"},{"x0":49.3,"x1":49.75,"y0":3.0,"y1":6.0,"k":"exist"},{"x0":49.3,"x1":49.75,"y0":7.6,"y1":10.65,"k":"exist"},{"x0":49.3,"x1":49.75,"y0":12.3,"y1":12.8,"k":"exist"},{"x0":49.3,"x1":49.75,"y0":6.0,"y1":7.6,"k":"cutw"},{"x0":49.3,"x1":49.75,"y0":10.65,"y1":12.3,"k":"cut"},{"x0":57.3,"x1":57.75,"y0":3.0,"y1":5.4,"k":"exist"},{"x0":57.3,"x1":57.75,"y0":7.2,"y1":12.8,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":12.8,"y1":13.3,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":14.7,"y1":16.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":18.5,"y1":20.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":22.4,"y1":23.4,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":12.8,"y1":13.9,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":15.33,"y1":17.15,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":19.5,"y1":20.85,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":21.98,"y1":23.4,"k":"exist"},{"x0":27.4,"x1":30.75,"y0":21.1,"y1":21.3,"k":"new"},{"x0":27.4,"x1":27.6,"y0":21.1,"y1":23.4,"k":"new"},{"x0":30.62,"x1":30.82,"y0":15.85,"y1":19.7,"k":"exist"},{"x0":30.75,"x1":33.35,"y0":15.6,"y1":15.85,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":12.8,"y1":13.0,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":23.4,"y1":40.65,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":23.4,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":39.75,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":30.95,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":32.55,"x1":39.75,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":30.95,"x1":32.55,"y0":23.35,"y1":23.8,"k":"cut"}],"wins":[{"o":"h","a":0.45,"b":4.75,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"h","a":5.05,"b":9.65,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"h","a":9.95,"b":14.55,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"h","a":14.85,"b":19.45,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"h","a":19.75,"b":23.9,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"v","a":5.0,"b":6.8,"c0":0.0,"c1":0.45,"t":"win"},{"o":"v","a":1.0,"b":2.4,"c0":0.0,"c1":0.45,"t":"glass"},{"o":"h","a":3.6,"b":6.25,"c0":12.3,"c1":12.7,"t":"win"},{"o":"h","a":6.45,"b":9.2,"c0":12.3,"c1":12.7,"t":"win"},{"o":"h","a":14.0,"b":15.8,"c0":12.3,"c1":12.7,"t":"win"},{"o":"h","a":19.0,"b":20.8,"c0":12.3,"c1":12.7,"t":"win"},{"o":"h","a":24.6,"b":27.15,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":27.55,"b":30.43,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":30.83,"b":33.4,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":34.0,"b":38.33,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":39.03,"b":40.78,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":42.38,"b":46.23,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":46.93,"b":48.68,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":50.28,"b":54.12,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":54.83,"b":56.58,"c0":3.0,"c1":3.4,"t":"glass"},{"o":"h","a":36.15,"b":36.62,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":38.18,"b":39.62,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":40.78,"b":42.93,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":44.08,"b":44.53,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":46.08,"b":47.53,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":48.68,"b":50.83,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":51.98,"b":52.43,"c0":12.35,"c1":12.8,"t":"win"},{"o":"h","a":52.6,"b":54.0,"c0":12.35,"c1":12.8,"t":"door"},{"o":"h","a":55.43,"b":56.58,"c0":12.35,"c1":12.8,"t":"win"},{"o":"v","a":5.4,"b":7.2,"c0":57.3,"c1":57.75,"t":"win"},{"o":"v","a":13.3,"b":14.7,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":16.9,"b":18.5,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":20.9,"b":22.4,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":13.9,"b":15.33,"c0":33.35,"c1":33.75,"t":"door"},{"o":"v","a":17.15,"b":19.5,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":20.85,"b":21.98,"c0":33.35,"c1":33.75,"t":"door"}],"cols":[{"x":27.35,"y":11.2,"s":0.375},{"x":30.6,"y":11.2,"s":0.375},{"x":27.35,"y":15.7,"s":0.375},{"x":30.6,"y":15.7,"s":0.375},{"x":27.35,"y":19.7,"s":0.375},{"x":3.4,"y":7.89,"s":0.375},{"x":6.38,"y":9.94,"s":0.375},{"x":30.35,"y":27.9,"s":0.375},{"x":30.35,"y":32.0,"s":0.375},{"x":30.35,"y":36.4,"s":0.375},{"x":4.9,"y":3.15,"s":0.375},{"x":9.8,"y":3.15,"s":0.375},{"x":14.7,"y":3.15,"s":0.375},{"x":19.6,"y":3.15,"s":0.375}],"rooms":[{"id":"1.00","n":"Zimná záhrada – prechádzková galéria","c":"spol","r":[0.45,24.0,0.45,3.0],"b":0,"a":60.1,"bt":null},{"id":"1.01","n":"Chodba","c":"kom","r":[0.45,24.0,10.4,12.3],"b":0,"a":44.7,"bt":null},{"id":"1.02","n":"Fyzioterapia a masáže","c":"cvic","r":[0.45,5.2,3.15,10.4],"b":0,"a":34.4,"bt":null},{"id":"1.03","n":"Ambulancia lekára, ošetrovňa","c":"zdrav","r":[5.2,8.4,3.15,10.4],"b":0,"a":23.2,"bt":null},{"id":"1.04","n":"Šatne, WC a sprcha","c":"hyg","r":[8.4,11.0,3.15,10.4],"b":0,"a":18.8,"bt":null},{"id":"1.05","n":"Posilňovňa pre seniorov","c":"cvic","r":[11.0,15.6,3.15,10.4],"b":0,"a":33.3,"bt":null},{"id":"1.06","n":"Cvičebňa – skupinové cvičenie","c":"cvic","r":[15.6,24.0,3.15,10.4],"b":0,"a":60.9,"bt":null},{"id":"1.07","n":"Ergoterapeutická dielňa, tvorivá miestnosť","c":"spol","r":[24.6,33.4,3.4,8.6],"b":0,"a":45.8,"bt":null},{"id":"1.08","n":"WC (aj imobilní)","c":"hyg","r":[24.6,27.2,8.6,10.5],"b":0,"a":4.9,"bt":null},{"id":"1.09","n":"Hala (vedľajší vstup, sanitka)","c":"kom","r":[24.6,33.4,8.6,12.8],"b":0,"a":37.0,"bt":null},{"id":"1.10","n":"Zádverie – vedľajší vstup zo dvora","c":"kom","r":[30.82,33.35,12.8,15.6],"b":0,"a":7.1,"bt":null},{"id":"1.11","n":"Hala, lôžkový výťah","c":"kom","r":[27.55,30.62,12.8,21.1],"b":0,"a":25.5,"bt":null},{"id":"1.12","n":"Podesta pri výťahu","c":"kom","r":[30.82,33.35,19.7,23.35],"b":0,"a":9.2,"bt":null},{"id":"1.13","n":"Schodisko","c":"vert","r":[30.82,33.35,15.85,19.7],"b":0,"a":9.7,"bt":null},{"id":"1.14","n":"Lôžkový výťah","c":"vert","r":[27.6,30.75,21.3,23.35],"b":0,"a":6.5,"bt":null},{"id":"1.15","n":"Miestnosť personálu, porady","c":"pers","r":[24.5,27.2,12.8,16.2],"b":0,"a":9.2,"bt":null},{"id":"1.16","n":"Izolačná izba (infekcia, paliatívna starostlivosť)","c":"zdrav","r":[24.5,27.2,16.2,19.6],"b":0,"a":9.2,"bt":null},{"id":"1.17","n":"Technická miestnosť (kotolňa, TZB)","c":"tech","r":[24.5,27.2,19.6,23.35],"b":0,"a":10.1,"bt":null},{"id":"1.18","n":"Chodba","c":"kom","r":[34.0,49.3,10.65,12.35],"b":0,"a":26.0,"bt":null},{"id":"1.19","n":"Klubovňa, knižnica, hudobná miestnosť","c":"spol","r":[34.0,41.4,3.4,10.65],"b":0,"a":53.6,"bt":null},{"id":"1.20","n":"Spoločenská sála (akcie, bohoslužby, kino)","c":"spol","r":[41.85,49.3,3.4,10.65],"b":0,"a":54.0,"bt":null},{"id":"1.21","n":"Šatňa personálu – ženy","c":"pers","r":[49.75,53.5,3.4,7.6],"b":0,"a":15.7,"bt":null},{"id":"1.22","n":"Šatňa personálu – muži","c":"pers","r":[53.5,57.3,3.4,7.6],"b":0,"a":16.0,"bt":null},{"id":"1.23","n":"Sprchy a WC – ženy","c":"hyg","r":[49.75,53.5,7.6,10.6],"b":0,"a":11.2,"bt":null},{"id":"1.24","n":"Sprchy a WC – muži","c":"hyg","r":[53.5,57.3,7.6,10.6],"b":0,"a":11.4,"bt":null},{"id":"1.25","n":"Chodba k šatniam","c":"kom","r":[49.75,57.3,10.6,12.35],"b":0,"a":13.2,"bt":null},{"id":"0.01","n":"Chodba pivnice","c":"kom","r":[30.45,32.35,23.8,40.2],"b":0,"a":31.2,"bt":null},{"id":"0.02","n":"Technická miestnosť – kotolňa, TČ, VZT","c":"tech","r":[21.45,30.3,23.8,28.0],"b":0,"a":37.2,"bt":null},{"id":"0.03","n":"Rozvodňa, UPS, serverovňa","c":"tech","r":[21.45,30.3,28.0,30.8],"b":0,"a":24.8,"bt":null},{"id":"0.04","n":"Práčovňa a žehliareň","c":"pers","r":[21.45,30.3,30.8,35.4],"b":0,"a":40.7,"bt":null},{"id":"0.05","n":"Dielňa údržby","c":"tech","r":[21.45,30.3,35.4,40.2],"b":0,"a":42.5,"bt":null},{"id":"0.06","n":"Technické zázemie – nádrže, výmenníky","c":"tech","r":[32.35,39.3,23.8,30.2],"b":0,"a":44.5,"bt":null},{"id":"0.07","n":"Rezerva – neupravená pivnica (bez využitia)","c":"tech","r":[32.35,39.3,30.2,40.2],"b":0,"a":69.5,"bt":null}],"parts":[{"x0":0.47,"x1":23.98,"y0":2.94,"y1":3.06},{"x0":0.47,"x1":2.0,"y0":3.09,"y1":3.21},{"x0":3.2,"x1":19.0,"y0":3.09,"y1":3.21},{"x0":20.6,"x1":23.98,"y0":3.09,"y1":3.21},{"x0":0.47,"x1":2.65,"y0":10.34,"y1":10.46},{"x0":3.75,"x1":7.05,"y0":10.34,"y1":10.46},{"x0":8.15,"x1":9.2,"y0":10.34,"y1":10.46},{"x0":10.2,"x1":12.7,"y0":10.34,"y1":10.46},{"x0":13.9,"x1":20.8,"y0":10.34,"y1":10.46},{"x0":22.4,"x1":23.98,"y0":10.34,"y1":10.46},{"x0":5.14,"x1":5.26,"y0":3.15,"y1":10.4},{"x0":8.34,"x1":8.46,"y0":3.15,"y1":10.4},{"x0":10.94,"x1":11.06,"y0":3.15,"y1":10.4},{"x0":15.54,"x1":15.66,"y0":3.15,"y1":10.4},{"x0":24.62,"x1":28.1,"y0":8.54,"y1":8.66},{"x0":29.9,"x1":33.38,"y0":8.54,"y1":8.66},{"x0":24.62,"x1":27.2,"y0":10.44,"y1":10.56},{"x0":27.14,"x1":27.26,"y0":8.6,"y1":10.5},{"x0":27.14,"x1":27.26,"y0":12.8,"y1":14.15},{"x0":27.14,"x1":27.26,"y0":15.05,"y1":17.45},{"x0":27.14,"x1":27.26,"y0":18.35,"y1":19.95},{"x0":27.14,"x1":27.26,"y0":20.85,"y1":21.08},{"x0":30.84,"x1":33.33,"y0":19.64,"y1":19.76},{"x0":30.69,"x1":30.81,"y0":21.32,"y1":23.33},{"x0":24.62,"x1":27.2,"y0":12.74,"y1":12.86},{"x0":24.52,"x1":27.2,"y0":16.14,"y1":16.26},{"x0":24.52,"x1":27.2,"y0":19.54,"y1":19.66},{"x0":34.02,"x1":36.9,"y0":10.59,"y1":10.71},{"x0":38.5,"x1":41.38,"y0":10.59,"y1":10.71},{"x0":41.87,"x1":44.8,"y0":10.59,"y1":10.71},{"x0":46.4,"x1":49.28,"y0":10.59,"y1":10.71},{"x0":49.77,"x1":51.15,"y0":7.54,"y1":7.66},{"x0":52.05,"x1":54.95,"y0":7.54,"y1":7.66},{"x0":55.85,"x1":57.28,"y0":7.54,"y1":7.66},{"x0":53.44,"x1":53.56,"y0":3.42,"y1":10.6},{"x0":49.77,"x1":51.15,"y0":10.54,"y1":10.66},{"x0":52.05,"x1":54.95,"y0":10.54,"y1":10.66},{"x0":55.85,"x1":57.28,"y0":10.54,"y1":10.66},{"x0":21.47,"x1":30.3,"y0":27.94,"y1":28.06},{"x0":30.24,"x1":30.36,"y0":23.82,"y1":25.95},{"x0":30.24,"x1":30.36,"y0":26.85,"y1":28.95},{"x0":30.24,"x1":30.36,"y0":29.85,"y1":33.15},{"x0":30.24,"x1":30.36,"y0":34.25,"y1":37.3},{"x0":30.24,"x1":30.36,"y0":38.7,"y1":40.18},{"x0":21.47,"x1":30.3,"y0":30.74,"y1":30.86},{"x0":21.47,"x1":30.3,"y0":35.34,"y1":35.46},{"x0":32.35,"x1":39.28,"y0":30.14,"y1":30.26},{"x0":32.29,"x1":32.41,"y0":23.82,"y1":25.5},{"x0":32.29,"x1":32.41,"y0":26.5,"y1":34.6},{"x0":32.29,"x1":32.41,"y0":35.6,"y1":40.18}],"furn":[{"x0":1.95,"x1":2.95,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":3.35,"x1":4.65,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":5.85,"x1":6.85,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":7.25,"x1":8.55,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":9.75,"x1":10.75,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":11.15,"x1":12.45,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":13.65,"x1":14.65,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":15.05,"x1":16.35,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":17.55,"x1":18.55,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":18.95,"x1":20.25,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":21.45,"x1":22.45,"y0":0.75,"y1":1.45,"h":0.8,"t":"plant"},{"x0":22.85,"x1":24.15,"y0":0.75,"y1":1.2,"h":0.45,"t":"bench"},{"x0":1.05,"x1":1.75,"y0":4.15,"y1":6.05,"h":0.7,"t":"couch"},{"x0":1.05,"x1":1.75,"y0":7.15,"y1":9.05,"h":0.7,"t":"couch"},{"x0":4.2,"x1":5.0,"y0":4.15,"y1":8.9,"h":1.8,"t":"bars"},{"x0":11.6,"x1":12.4,"y0":4.15,"y1":5.75,"h":1.2,"t":"machine"},{"x0":14.1,"x1":15.0,"y0":4.15,"y1":5.35,"h":1.0,"t":"machine"},{"x0":11.6,"x1":12.4,"y0":6.15,"y1":7.75,"h":1.2,"t":"machine"},{"x0":14.1,"x1":15.0,"y0":6.15,"y1":7.35,"h":1.0,"t":"machine"},{"x0":11.6,"x1":12.4,"y0":8.15,"y1":9.75,"h":1.2,"t":"machine"},{"x0":14.1,"x1":15.0,"y0":8.15,"y1":9.35,"h":1.0,"t":"machine"},{"x0":16.7,"x1":17.3,"y0":3.65,"y1":5.45,"h":0.03,"t":"mat"},{"x0":16.7,"x1":17.3,"y0":5.65,"y1":7.45,"h":0.03,"t":"mat"},{"x0":16.7,"x1":17.3,"y0":7.65,"y1":9.45,"h":0.03,"t":"mat"},{"x0":18.5,"x1":19.1,"y0":3.65,"y1":5.45,"h":0.03,"t":"mat"},{"x0":18.5,"x1":19.1,"y0":5.65,"y1":7.45,"h":0.03,"t":"mat"},{"x0":18.5,"x1":19.1,"y0":7.65,"y1":9.45,"h":0.03,"t":"mat"},{"x0":20.3,"x1":20.9,"y0":3.65,"y1":5.45,"h":0.03,"t":"mat"},{"x0":20.3,"x1":20.9,"y0":5.65,"y1":7.45,"h":0.03,"t":"mat"},{"x0":20.3,"x1":20.9,"y0":7.65,"y1":9.45,"h":0.03,"t":"mat"},{"x0":22.1,"x1":22.7,"y0":3.65,"y1":5.45,"h":0.03,"t":"mat"},{"x0":22.1,"x1":22.7,"y0":5.65,"y1":7.45,"h":0.03,"t":"mat"},{"x0":22.1,"x1":22.7,"y0":7.65,"y1":9.45,"h":0.03,"t":"mat"},{"x0":15.7,"x1":16.0,"y0":4.15,"y1":9.4,"h":1.2,"t":"barre"},{"x0":34.1,"x1":34.5,"y0":3.9,"y1":10.15,"h":2.0,"t":"shelf"},{"x0":36.5,"x1":40.0,"y0":4.9,"y1":5.9,"h":0.75,"t":"table"},{"x0":36.5,"x1":40.0,"y0":7.5,"y1":8.5,"h":0.75,"t":"table"},{"x0":42.83,"x1":43.27,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":4.68,"y1":5.12,"h":0.45,"t":"chair"},{"x0":42.83,"x1":43.27,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":5.68,"y1":6.12,"h":0.45,"t":"chair"},{"x0":42.83,"x1":43.27,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":6.68,"y1":7.12,"h":0.45,"t":"chair"},{"x0":42.83,"x1":43.27,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":7.68,"y1":8.12,"h":0.45,"t":"chair"},{"x0":42.83,"x1":43.27,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":8.68,"y1":9.12,"h":0.45,"t":"chair"},{"x0":42.83,"x1":43.27,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":43.68,"x1":44.12,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":44.53,"x1":44.97,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":45.38,"x1":45.82,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":46.23,"x1":46.67,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":47.08,"x1":47.52,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":47.93,"x1":48.37,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":48.78,"x1":49.22,"y0":9.68,"y1":10.12,"h":0.45,"t":"chair"},{"x0":43.35,"x1":47.8,"y0":9.05,"y1":10.35,"h":0.3,"t":"stage"}],"doors":[{"o":"H","c":0.45,"a":1.4,"b":3.0},{"o":"H","c":0.45,"a":11.4,"b":13.0},{"o":"H","c":0.45,"a":21.2,"b":22.8},{"o":"H","c":12.3,"a":4.1,"b":5.7},{"o":"H","c":10.4,"a":2.65,"b":3.75},{"o":"H","c":3.15,"a":2.0,"b":3.2},{"o":"H","c":10.4,"a":7.05,"b":8.15},{"o":"H","c":10.4,"a":9.2,"b":10.2},{"o":"H","c":10.4,"a":12.7,"b":13.9},{"o":"H","c":10.4,"a":20.8,"b":22.4},{"o":"H","c":3.15,"a":19.0,"b":20.6},{"o":"H","c":8.6,"a":28.1,"b":29.9},{"o":"V","c":24.6,"a":9.05,"b":9.95},{"o":"V","c":27.2,"a":14.15,"b":15.05},{"o":"V","c":27.2,"a":17.45,"b":18.35},{"o":"V","c":27.2,"a":19.95,"b":20.85},{"o":"H","c":10.65,"a":36.9,"b":38.5},{"o":"H","c":10.65,"a":44.8,"b":46.4},{"o":"H","c":3.4,"a":51.1,"b":52.1},{"o":"H","c":7.6,"a":51.15,"b":52.05},{"o":"H","c":3.4,"a":54.9,"b":55.9},{"o":"H","c":7.6,"a":54.95,"b":55.85},{"o":"H","c":10.6,"a":51.15,"b":52.05},{"o":"H","c":10.6,"a":54.95,"b":55.85},{"o":"V","c":30.3,"a":25.95,"b":26.85},{"o":"V","c":30.3,"a":28.95,"b":29.85},{"o":"V","c":30.3,"a":33.15,"b":34.25},{"o":"V","c":30.3,"a":37.3,"b":38.7},{"o":"V","c":32.35,"a":25.5,"b":26.5},{"o":"V","c":32.35,"a":34.6,"b":35.6}]},"2":{"z":2.78,"walls":[{"x0":0.2,"x1":2.7,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":4.45,"x1":6.43,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":9.35,"x1":11.18,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":14.1,"x1":15.3,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":18.23,"x1":21.05,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":22.78,"x1":24.98,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":27.12,"x1":27.58,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":30.43,"x1":30.83,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":33.02,"x1":34.5,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":37.43,"x1":39.08,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":40.8,"x1":42.4,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":45.33,"x1":46.98,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":49.3,"x1":49.75,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":53.23,"x1":54.88,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":56.6,"x1":57.8,"y0":3.0,"y1":3.4,"k":"exist"},{"x0":14.43,"x1":15.95,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":16.57,"x1":17.48,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":18.62,"x1":20.62,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":22.18,"x1":24.58,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":28.3,"x1":28.48,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":30.43,"x1":30.6,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":33.4,"x1":35.02,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":36.18,"x1":36.62,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":38.18,"x1":39.62,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":40.78,"x1":42.93,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":44.08,"x1":44.53,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":46.08,"x1":47.55,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":51.98,"x1":52.43,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":53.98,"x1":55.45,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":56.6,"x1":57.8,"y0":12.38,"y1":12.78,"k":"exist"},{"x0":0.2,"x1":5.35,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":6.5,"x1":7.05,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":7.7,"x1":8.28,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":8.93,"x1":9.2,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":10.12,"x1":11.2,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":12.75,"x1":14.83,"y0":10.8,"y1":11.2,"k":"exist"},{"x0":0.2,"x1":14.43,"y0":12.55,"y1":12.65,"k":"rail"},{"x0":24.0,"x1":24.6,"y0":1.75,"y1":10.55,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":12.25,"y1":12.8,"k":"exist"},{"x0":24.0,"x1":24.6,"y0":10.55,"y1":12.25,"k":"cut"},{"x0":33.4,"x1":34.0,"y0":1.75,"y1":10.55,"k":"exist"},{"x0":33.4,"x1":34.0,"y0":12.25,"y1":12.8,"k":"exist"},{"x0":33.4,"x1":34.0,"y0":10.55,"y1":12.25,"k":"cut"},{"x0":0.2,"x1":0.65,"y0":3.0,"y1":4.6,"k":"exist"},{"x0":0.2,"x1":0.65,"y0":6.6,"y1":10.8,"k":"exist"},{"x0":57.35,"x1":57.8,"y0":3.0,"y1":5.4,"k":"exist"},{"x0":57.35,"x1":57.8,"y0":7.4,"y1":12.78,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":12.8,"y1":13.3,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":14.7,"y1":16.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":18.5,"y1":20.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":22.4,"y1":23.4,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":12.8,"y1":13.85,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":15.33,"y1":17.15,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":19.5,"y1":20.83,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":22.58,"y1":23.4,"k":"exist"},{"x0":27.4,"x1":30.75,"y0":21.1,"y1":21.3,"k":"new"},{"x0":27.4,"x1":27.6,"y0":21.1,"y1":23.4,"k":"new"},{"x0":30.62,"x1":30.82,"y0":15.85,"y1":19.7,"k":"exist"},{"x0":30.75,"x1":33.35,"y0":15.6,"y1":15.85,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":23.35,"y1":24.3,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":26.9,"y1":28.2,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":31.0,"y1":31.6,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":34.6,"y1":35.0,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":37.6,"y1":38.2,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":40.0,"y1":40.65,"k":"exist"},{"x0":17.95,"x1":18.4,"y0":22.9,"y1":40.65,"k":"rail"},{"x0":17.95,"x1":21.0,"y0":22.9,"y1":23.35,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":28.25,"y1":28.5,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":31.2,"y1":31.45,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":34.15,"y1":34.4,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":23.35,"y1":24.7,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":26.5,"y1":28.3,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":30.1,"y1":31.8,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":33.0,"y1":33.5,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":34.7,"y1":37.0,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":39.0,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":22.1,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":23.7,"x1":24.3,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":25.6,"x1":27.9,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":30.1,"x1":31.2,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":32.6,"x1":36.9,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":38.7,"x1":39.75,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":27.3,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":32.2,"x1":39.75,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":30.15,"x1":30.55,"y0":27.65,"y1":34.1,"k":"exist"},{"x0":30.15,"x1":30.55,"y0":34.1,"y1":35.3,"k":"cut"},{"x0":30.15,"x1":30.55,"y0":35.3,"y1":37.0,"k":"exist"},{"x0":21.45,"x1":28.4,"y0":28.65,"y1":28.9,"k":"exist"},{"x0":28.4,"x1":30.15,"y0":28.65,"y1":28.9,"k":"exist_cut"},{"x0":30.55,"x1":33.0,"y0":31.1,"y1":31.4,"k":"exist"},{"x0":33.0,"x1":35.0,"y0":31.1,"y1":31.4,"k":"cut"},{"x0":35.0,"x1":39.3,"y0":31.1,"y1":31.4,"k":"exist"}],"wins":[{"o":"h","a":2.7,"b":4.45,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":6.43,"b":9.35,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":11.18,"b":14.1,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":15.3,"b":18.23,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":21.05,"b":22.78,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":24.98,"b":27.12,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":27.58,"b":30.43,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":30.83,"b":33.02,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":34.5,"b":37.43,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":39.08,"b":40.8,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":42.4,"b":45.33,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":46.98,"b":49.3,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":49.75,"b":53.23,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":54.88,"b":56.6,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":15.95,"b":16.57,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":17.48,"b":18.62,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":20.62,"b":22.18,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":24.58,"b":28.3,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":28.48,"b":30.43,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":30.6,"b":33.4,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":35.02,"b":36.18,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":36.62,"b":38.18,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":39.62,"b":40.78,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":42.93,"b":44.08,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":44.53,"b":46.08,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":47.55,"b":51.98,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":52.43,"b":53.98,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":55.45,"b":56.6,"c0":12.38,"c1":12.78,"t":"win"},{"o":"h","a":5.35,"b":6.5,"c0":10.8,"c1":11.2,"t":"win"},{"o":"h","a":7.05,"b":7.7,"c0":10.8,"c1":11.2,"t":"win"},{"o":"h","a":8.28,"b":8.93,"c0":10.8,"c1":11.2,"t":"win"},{"o":"h","a":9.2,"b":10.12,"c0":10.8,"c1":11.2,"t":"win"},{"o":"h","a":11.2,"b":12.75,"c0":10.8,"c1":11.2,"t":"win"},{"o":"v","a":4.6,"b":6.6,"c0":0.2,"c1":0.65,"t":"win"},{"o":"v","a":5.4,"b":7.4,"c0":57.35,"c1":57.8,"t":"win"},{"o":"v","a":13.3,"b":14.7,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":16.9,"b":18.5,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":20.9,"b":22.4,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":13.85,"b":15.33,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":17.15,"b":19.5,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":20.83,"b":22.58,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":24.3,"b":26.9,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":28.2,"b":31.0,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":31.6,"b":34.6,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":35.0,"b":37.6,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":38.2,"b":40.0,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":24.7,"b":26.5,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":28.3,"b":30.1,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":31.8,"b":33.0,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":33.5,"b":34.7,"c0":39.3,"c1":39.75,"t":"door"},{"o":"v","a":37.0,"b":39.0,"c0":39.3,"c1":39.75,"t":"win"},{"o":"h","a":22.1,"b":23.7,"c0":40.2,"c1":40.65,"t":"door"},{"o":"h","a":24.3,"b":25.6,"c0":40.2,"c1":40.65,"t":"win"},{"o":"h","a":27.9,"b":30.1,"c0":40.2,"c1":40.65,"t":"door"},{"o":"h","a":31.2,"b":32.6,"c0":40.2,"c1":40.65,"t":"win"},{"o":"h","a":36.9,"b":38.7,"c0":40.2,"c1":40.65,"t":"door"}],"cols":[{"x":27.35,"y":11.2,"s":0.375},{"x":30.6,"y":11.2,"s":0.375},{"x":27.35,"y":15.7,"s":0.375},{"x":30.6,"y":15.7,"s":0.375},{"x":27.35,"y":19.7,"s":0.375},{"x":0.44,"y":12.57,"s":0.375},{"x":3.34,"y":12.61,"s":0.375},{"x":6.29,"y":12.61,"s":0.375},{"x":9.08,"y":12.61,"s":0.375}],"rooms":[{"id":"2.S1","n":"Lekárska izba, príprava liekov","c":"zdrav","r":[24.6,27.4,3.4,6.6],"b":0,"a":9.0,"bt":null},{"id":"2.S2","n":"Sesterňa (služobňa)","c":"zdrav","r":[24.6,27.4,6.6,10.4],"b":0,"a":10.6,"bt":null},{"id":"2.D","n":"Denná miestnosť s kuchynkou a jedálňou","c":"spol","r":[27.4,33.4,3.4,10.4],"b":0,"a":42.0,"bt":null},{"id":"2.H","n":"Hala, lôžkový výťah","c":"kom","r":[27.55,30.62,12.8,21.1],"b":0,"a":25.5,"bt":null},{"id":"2.H2","n":"Podesta pri výťahu","c":"kom","r":[30.82,33.35,19.7,23.35],"b":0,"a":9.2,"bt":null},{"id":"2.SCH","n":"Schodisko","c":"vert","r":[30.82,33.35,15.85,19.7],"b":0,"a":9.7,"bt":null},{"id":"2.V","n":"Lôžkový výťah","c":"vert","r":[27.6,30.75,21.3,23.35],"b":0,"a":6.5,"bt":null},{"id":"2.K","n":"Asistovaná kúpeľňa","c":"hyg","r":[24.5,27.2,12.8,16.2],"b":0,"a":9.2,"bt":null},{"id":"2.CS","n":"Čistý sklad","c":"sklad","r":[24.5,27.2,16.2,18.6],"b":0,"a":6.5,"bt":null},{"id":"2.NS","n":"Nečistý sklad, výlevka","c":"sklad","r":[24.5,27.2,18.6,20.6],"b":0,"a":5.4,"bt":null},{"id":"2.WC","n":"WC personálu, upratovačka","c":"hyg","r":[24.5,27.2,20.6,23.35],"b":0,"a":7.4,"bt":null},{"id":"2.SP","n":"Sklad pomôcok (vozíky, chodítka)","c":"sklad","r":[30.82,33.35,12.8,15.6],"b":0,"a":7.1,"bt":null},{"id":"2.G","n":"Lodžie (galéria)","c":"ext","r":[18.4,21.0,23.35,40.2],"b":0,"a":43.8,"bt":null},{"id":"2.NC","n":"Chodba","c":"kom","r":[28.4,30.15,23.8,37.0],"b":0,"a":23.1,"bt":null},{"id":"2.NC0","n":"Chodba","c":"kom","r":[30.15,32.2,23.8,27.6],"b":0,"a":7.8,"bt":null},{"id":"2.C1","n":"Chodba","c":"kom","r":[0.65,14.6,8.9,10.8],"b":0,"a":26.5,"bt":null},{"id":"2.C2","n":"Chodba","c":"kom","r":[14.85,16.85,8.9,12.38],"b":0,"a":7.0,"bt":null},{"id":"2.C3","n":"Chodba","c":"kom","r":[16.85,24.0,10.4,12.38],"b":0,"a":14.2,"bt":null},{"id":"2.C4","n":"Chodba","c":"kom","r":[24.6,33.4,10.4,12.8],"b":0,"a":21.1,"bt":null},{"id":"2.C5","n":"Chodba","c":"kom","r":[34.0,57.35,10.4,12.38],"b":0,"a":46.2,"bt":null},{"id":"2.T","n":"Krytá terasa","c":"ext","r":[0.65,14.43,11.2,12.55],"b":0,"a":18.6,"bt":null},{"id":"2.U","n":"Upratovačka, sklad","c":"sklad","r":[16.85,19.6,8.9,10.4],"b":0,"a":4.1,"bt":null},{"id":"2.01","n":"Dvojlôžková izba","c":"izba","r":[0.65,5.45,3.4,8.9],"b":2,"a":26.4,"bt":[0.65,2.9,6.5,8.9]},{"id":"2.02","n":"Dvojlôžková izba","c":"izba","r":[5.45,10.25,3.4,8.9],"b":2,"a":26.4,"bt":[5.45,7.7,6.5,8.9]},{"id":"2.03","n":"Jednolôžková izba","c":"izba","r":[10.25,14.6,3.4,8.9],"b":1,"a":23.9,"bt":[10.25,12.5,6.5,8.9]},{"id":"2.04","n":"Dvojlôžková izba","c":"izba","r":[14.85,19.6,3.4,8.9],"b":2,"a":26.1,"bt":[17.35,19.6,6.5,8.9]},{"id":"2.05","n":"Dvojlôžková izba","c":"izba","r":[19.6,24.0,3.4,10.4],"b":2,"a":30.8,"bt":[19.6,21.85,8.0,10.4]},{"id":"2.06","n":"Dvojlôžková izba","c":"izba","r":[34.0,38.3,3.4,10.4],"b":2,"a":30.1,"bt":[34.0,36.25,8.0,10.4]},{"id":"2.07","n":"Jednolôžková izba","c":"izba","r":[38.3,41.6,3.4,10.4],"b":1,"a":23.1,"bt":[38.3,40.4,8.0,10.4]},{"id":"2.08","n":"Dvojlôžková izba","c":"izba","r":[41.6,46.2,3.4,10.4],"b":2,"a":32.2,"bt":[41.6,43.85,8.0,10.4]},{"id":"2.09","n":"Jednolôžková izba","c":"izba","r":[46.2,49.6,3.4,10.4],"b":1,"a":23.8,"bt":[46.2,48.4,8.0,10.4]},{"id":"2.10","n":"Dvojlôžková izba","c":"izba","r":[49.6,54.0,3.4,10.4],"b":2,"a":30.8,"bt":[49.6,51.85,8.0,10.4]},{"id":"2.11","n":"Jednolôžková izba","c":"izba","r":[54.0,57.35,3.4,10.4],"b":1,"a":23.5,"bt":[54.0,56.15,8.0,10.4]},{"id":"N2.01","n":"Spoločenská miestnosť (8–10 osôb)","c":"spol","r":[21.45,28.4,23.8,28.65],"b":0,"a":33.7,"bt":null},{"id":"N2.02","n":"Kancelária vedenia","c":"admin","r":[21.45,28.4,28.9,31.0],"b":0,"a":14.6,"bt":null},{"id":"N2.03","n":"Sociálny pracovník, príjem klientov","c":"admin","r":[21.45,28.4,31.0,33.0],"b":0,"a":13.9,"bt":null},{"id":"N2.04","n":"Návštevná miestnosť (4–6 osôb)","c":"spol","r":[21.45,28.4,33.0,37.0],"b":0,"a":27.8,"bt":null},{"id":"N2.05","n":"Vstup návštev – zádverie, šatník","c":"kom","r":[21.45,23.9,37.0,40.2],"b":0,"a":7.8,"bt":null},{"id":"N2.06","n":"WC návštev (imobilné)","c":"hyg","r":[23.9,26.0,37.0,40.2],"b":0,"a":6.7,"bt":null},{"id":"N2.07","n":"Hlavný vstup – hala, recepcia","c":"kom","r":[26.0,30.55,37.0,40.2],"b":0,"a":14.6,"bt":null},{"id":"N2.08","n":"Jedáleň (40 miest)","c":"jed","r":[30.55,39.3,23.8,31.1],"b":0,"a":63.9,"bt":null},{"id":"N2.09","n":"Kuchyňa – varňa, príprava, výdaj, umývanie","c":"kuch","r":[30.55,39.3,31.4,37.0],"b":0,"a":49.0,"bt":null},{"id":"N2.10","n":"Šatňa a WC kuchárov","c":"pers","r":[30.55,33.2,37.0,40.2],"b":0,"a":8.5,"bt":null},{"id":"N2.11","n":"Sklad potravín, chladiaca komora","c":"kuch","r":[33.2,36.2,37.0,40.2],"b":0,"a":9.6,"bt":null},{"id":"N2.12","n":"Príjem tovaru, umývanie prepraviek, odpad","c":"kuch","r":[36.2,39.3,37.0,40.2],"b":0,"a":9.9,"bt":null}],"parts":[{"x0":24.62,"x1":25.55,"y0":6.54,"y1":6.66},{"x0":26.45,"x1":27.4,"y0":6.54,"y1":6.66},{"x0":27.34,"x1":27.46,"y0":3.42,"y1":10.4},{"x0":16.85,"x1":17.75,"y0":10.34,"y1":10.46},{"x0":18.65,"x1":22.38,"y0":10.34,"y1":10.46},{"x0":23.48,"x1":23.98,"y0":10.34,"y1":10.46},{"x0":24.62,"x1":25.7,"y0":10.34,"y1":10.46},{"x0":26.7,"x1":29.5,"y0":10.34,"y1":10.46},{"x0":31.3,"x1":33.38,"y0":10.34,"y1":10.46},{"x0":34.02,"x1":36.72,"y0":10.34,"y1":10.46},{"x0":37.82,"x1":40.45,"y0":10.34,"y1":10.46},{"x0":41.55,"x1":44.48,"y0":10.34,"y1":10.46},{"x0":45.58,"x1":48.45,"y0":10.34,"y1":10.46},{"x0":49.55,"x1":52.37,"y0":10.34,"y1":10.46},{"x0":53.47,"x1":56.2,"y0":10.34,"y1":10.46},{"x0":30.84,"x1":33.33,"y0":19.64,"y1":19.76},{"x0":30.76,"x1":30.88,"y0":12.8,"y1":13.7},{"x0":30.76,"x1":30.88,"y0":14.7,"y1":15.58},{"x0":27.62,"x1":30.75,"y0":23.29,"y1":23.41},{"x0":30.69,"x1":30.81,"y0":21.32,"y1":23.35},{"x0":24.52,"x1":27.2,"y0":16.14,"y1":16.26},{"x0":27.14,"x1":27.26,"y0":12.8,"y1":13.95},{"x0":27.14,"x1":27.26,"y0":15.05,"y1":16.95},{"x0":27.14,"x1":27.26,"y0":17.85,"y1":19.15},{"x0":27.14,"x1":27.26,"y0":20.05,"y1":21.08},{"x0":24.52,"x1":27.2,"y0":18.54,"y1":18.66},{"x0":24.52,"x1":27.2,"y0":20.54,"y1":20.66},{"x0":0.67,"x1":3.62,"y0":8.84,"y1":8.96},{"x0":4.72,"x1":8.42,"y0":8.84,"y1":8.96},{"x0":9.52,"x1":13.0,"y0":8.84,"y1":8.96},{"x0":14.1,"x1":14.6,"y0":8.84,"y1":8.96},{"x0":14.85,"x1":15.55,"y0":8.84,"y1":8.96},{"x0":16.65,"x1":19.6,"y0":8.84,"y1":8.96},{"x0":16.79,"x1":16.91,"y0":8.9,"y1":10.4},{"x0":19.54,"x1":19.66,"y0":3.42,"y1":10.4},{"x0":5.39,"x1":5.51,"y0":3.42,"y1":8.9},{"x0":0.67,"x1":2.9,"y0":6.44,"y1":6.56},{"x0":5.45,"x1":7.7,"y0":6.44,"y1":6.56},{"x0":10.25,"x1":12.5,"y0":6.44,"y1":6.56},{"x0":17.35,"x1":19.6,"y0":6.44,"y1":6.56},{"x0":2.84,"x1":2.96,"y0":6.5,"y1":7.05},{"x0":2.84,"x1":2.96,"y0":7.95,"y1":8.9},{"x0":10.19,"x1":10.31,"y0":3.42,"y1":8.9},{"x0":7.64,"x1":7.76,"y0":6.5,"y1":7.05},{"x0":7.64,"x1":7.76,"y0":7.95,"y1":8.9},{"x0":14.54,"x1":14.66,"y0":3.42,"y1":8.9},{"x0":12.44,"x1":12.56,"y0":6.5,"y1":7.05},{"x0":12.44,"x1":12.56,"y0":7.95,"y1":8.9},{"x0":14.79,"x1":14.91,"y0":3.42,"y1":8.9},{"x0":17.29,"x1":17.41,"y0":6.5,"y1":7.05},{"x0":17.29,"x1":17.41,"y0":7.95,"y1":8.9},{"x0":19.6,"x1":21.85,"y0":7.94,"y1":8.06},{"x0":34.02,"x1":36.25,"y0":7.94,"y1":8.06},{"x0":38.3,"x1":40.4,"y0":7.94,"y1":8.06},{"x0":41.6,"x1":43.85,"y0":7.94,"y1":8.06},{"x0":46.2,"x1":48.4,"y0":7.94,"y1":8.06},{"x0":49.6,"x1":51.85,"y0":7.94,"y1":8.06},{"x0":54.0,"x1":56.15,"y0":7.94,"y1":8.06},{"x0":21.79,"x1":21.91,"y0":8.0,"y1":8.55},{"x0":21.79,"x1":21.91,"y0":9.45,"y1":10.4},{"x0":38.24,"x1":38.36,"y0":3.42,"y1":10.4},{"x0":36.19,"x1":36.31,"y0":8.0,"y1":8.55},{"x0":36.19,"x1":36.31,"y0":9.45,"y1":10.4},{"x0":41.54,"x1":41.66,"y0":3.42,"y1":10.4},{"x0":40.34,"x1":40.46,"y0":8.0,"y1":8.55},{"x0":40.34,"x1":40.46,"y0":9.45,"y1":10.4},{"x0":46.14,"x1":46.26,"y0":3.42,"y1":10.4},{"x0":43.79,"x1":43.91,"y0":8.0,"y1":8.55},{"x0":43.79,"x1":43.91,"y0":9.45,"y1":10.4},{"x0":49.54,"x1":49.66,"y0":3.42,"y1":10.4},{"x0":48.34,"x1":48.46,"y0":8.0,"y1":8.55},{"x0":48.34,"x1":48.46,"y0":9.45,"y1":10.4},{"x0":53.94,"x1":54.06,"y0":3.42,"y1":10.4},{"x0":51.79,"x1":51.91,"y0":8.0,"y1":8.55},{"x0":51.79,"x1":51.91,"y0":9.45,"y1":10.4},{"x0":56.09,"x1":56.21,"y0":8.0,"y1":8.55},{"x0":56.09,"x1":56.21,"y0":9.45,"y1":10.4},{"x0":27.32,"x1":28.4,"y0":23.74,"y1":23.86},{"x0":30.55,"x1":32.18,"y0":23.74,"y1":23.86},{"x0":28.34,"x1":28.46,"y0":23.8,"y1":25.6},{"x0":28.34,"x1":28.46,"y0":26.8,"y1":28.63},{"x0":28.34,"x1":28.46,"y0":28.92,"y1":29.5},{"x0":28.34,"x1":28.46,"y0":30.4,"y1":31.55},{"x0":28.34,"x1":28.46,"y0":32.45,"y1":37.0},{"x0":21.47,"x1":28.4,"y0":30.94,"y1":31.06},{"x0":21.47,"x1":28.4,"y0":32.94,"y1":33.06},{"x0":21.47,"x1":22.25,"y0":36.94,"y1":37.06},{"x0":23.25,"x1":24.5,"y0":36.94,"y1":37.06},{"x0":25.4,"x1":28.4,"y0":36.94,"y1":37.06},{"x0":30.57,"x1":31.45,"y0":36.94,"y1":37.06},{"x0":32.35,"x1":34.2,"y0":36.94,"y1":37.06},{"x0":35.2,"x1":39.28,"y0":36.94,"y1":37.06},{"x0":23.84,"x1":23.96,"y0":37.0,"y1":40.18},{"x0":25.94,"x1":26.06,"y0":37.0,"y1":40.18},{"x0":30.49,"x1":30.61,"y0":23.8,"y1":25.2},{"x0":30.49,"x1":30.61,"y0":26.8,"y1":27.63},{"x0":30.49,"x1":30.61,"y0":37.02,"y1":38.15},{"x0":30.49,"x1":30.61,"y0":39.05,"y1":40.18},{"x0":33.14,"x1":33.26,"y0":37.0,"y1":40.18},{"x0":36.14,"x1":36.26,"y0":37.0,"y1":38.1},{"x0":36.14,"x1":36.26,"y0":39.1,"y1":40.18}],"furn":[{"x0":27.5,"x1":28.1,"y0":6.4,"y1":10.0,"h":0.9,"t":"kitchen"},{"x0":30.3,"x1":31.5,"y0":4.2,"y1":5.0,"h":0.75,"t":"table"},{"x0":30.3,"x1":31.5,"y0":6.2,"y1":7.0,"h":0.75,"t":"table"},{"x0":30.8,"x1":33.1,"y0":8.0,"y1":8.9,"h":0.45,"t":"sofa"},{"x0":3.35,"x1":5.45,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":5.0,"x1":5.45,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":3.35,"x1":5.45,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":5.0,"x1":5.45,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":1.25,"x1":2.05,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":2.95,"x1":3.55,"y0":6.8,"y1":8.0,"h":2.0,"t":"wardrobe"},{"x0":0.75,"x1":1.65,"y0":6.6,"y1":7.5,"h":0.05,"t":"shower"},{"x0":2.3,"x1":2.8,"y0":8.15,"y1":8.8,"h":0.45,"t":"wc"},{"x0":8.15,"x1":10.25,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":9.8,"x1":10.25,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":8.15,"x1":10.25,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":9.8,"x1":10.25,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":6.05,"x1":6.85,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":7.75,"x1":8.35,"y0":6.8,"y1":8.0,"h":2.0,"t":"wardrobe"},{"x0":5.55,"x1":6.45,"y0":6.6,"y1":7.5,"h":0.05,"t":"shower"},{"x0":7.1,"x1":7.6,"y0":8.15,"y1":8.8,"h":0.45,"t":"wc"},{"x0":12.5,"x1":14.6,"y0":4.3,"y1":5.25,"h":0.55,"t":"bed"},{"x0":14.15,"x1":14.6,"y0":5.3,"y1":5.75,"h":0.55,"t":"night"},{"x0":10.85,"x1":11.65,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":12.55,"x1":13.15,"y0":6.8,"y1":8.0,"h":2.0,"t":"wardrobe"},{"x0":10.35,"x1":11.25,"y0":6.6,"y1":7.5,"h":0.05,"t":"shower"},{"x0":11.9,"x1":12.4,"y0":8.15,"y1":8.8,"h":0.45,"t":"wc"},{"x0":14.85,"x1":16.95,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":14.85,"x1":15.3,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":14.85,"x1":16.95,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":14.85,"x1":15.3,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":18.2,"x1":19.0,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":16.7,"x1":17.3,"y0":6.8,"y1":8.0,"h":2.0,"t":"wardrobe"},{"x0":17.45,"x1":18.35,"y0":6.6,"y1":7.5,"h":0.05,"t":"shower"},{"x0":19.0,"x1":19.5,"y0":8.15,"y1":8.8,"h":0.45,"t":"wc"},{"x0":21.9,"x1":24.0,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":23.55,"x1":24.0,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":21.9,"x1":24.0,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":23.55,"x1":24.0,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":20.2,"x1":21.0,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":21.9,"x1":22.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":19.7,"x1":20.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":21.25,"x1":21.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":36.2,"x1":38.3,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":37.85,"x1":38.3,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":36.2,"x1":38.3,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":37.85,"x1":38.3,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":34.6,"x1":35.4,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":36.3,"x1":36.9,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":34.1,"x1":35.0,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":35.65,"x1":36.15,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":39.5,"x1":41.6,"y0":4.3,"y1":5.25,"h":0.55,"t":"bed"},{"x0":41.15,"x1":41.6,"y0":5.3,"y1":5.75,"h":0.55,"t":"night"},{"x0":38.9,"x1":39.7,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":40.45,"x1":41.05,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":38.4,"x1":39.3,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":39.8,"x1":40.3,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":44.1,"x1":46.2,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":45.75,"x1":46.2,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":44.1,"x1":46.2,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":45.75,"x1":46.2,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":42.2,"x1":43.0,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":43.9,"x1":44.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":41.7,"x1":42.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":43.25,"x1":43.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":47.5,"x1":49.6,"y0":4.3,"y1":5.25,"h":0.55,"t":"bed"},{"x0":49.15,"x1":49.6,"y0":5.3,"y1":5.75,"h":0.55,"t":"night"},{"x0":46.8,"x1":47.6,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":48.45,"x1":49.05,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":46.3,"x1":47.2,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":47.8,"x1":48.3,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":51.9,"x1":54.0,"y0":4.1,"y1":5.05,"h":0.55,"t":"bed"},{"x0":53.55,"x1":54.0,"y0":5.1,"y1":5.55,"h":0.55,"t":"night"},{"x0":51.9,"x1":54.0,"y0":6.15,"y1":7.1,"h":0.55,"t":"bed"},{"x0":53.55,"x1":54.0,"y0":7.15,"y1":7.6,"h":0.55,"t":"night"},{"x0":50.2,"x1":51.0,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":51.9,"x1":52.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":49.7,"x1":50.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":51.25,"x1":51.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":55.25,"x1":57.35,"y0":4.3,"y1":5.25,"h":0.55,"t":"bed"},{"x0":56.9,"x1":57.35,"y0":5.3,"y1":5.75,"h":0.55,"t":"night"},{"x0":54.6,"x1":55.4,"y0":3.9,"y1":4.7,"h":0.75,"t":"table"},{"x0":56.2,"x1":56.8,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":54.1,"x1":55.0,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":55.55,"x1":56.05,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":21.75,"x1":23.35,"y0":29.5,"y1":30.3,"h":0.75,"t":"desk"},{"x0":29.6,"x1":31.6,"y0":11.4,"y1":12.1,"h":1.05,"t":"desk"},{"x0":31.408,"x1":32.608,"y0":25.525,"y1":26.325,"h":0.75,"t":"table"},{"x0":31.788,"x1":32.228,"y0":24.975,"y1":25.375,"h":0.45,"t":"chair"},{"x0":31.788,"x1":32.228,"y0":26.475,"y1":26.875,"h":0.45,"t":"chair"},{"x0":31.408,"x1":32.608,"y0":28.575,"y1":29.375,"h":0.75,"t":"table"},{"x0":31.788,"x1":32.228,"y0":28.025,"y1":28.425,"h":0.45,"t":"chair"},{"x0":31.788,"x1":32.228,"y0":29.525,"y1":29.925,"h":0.45,"t":"chair"},{"x0":34.325,"x1":35.525,"y0":25.525,"y1":26.325,"h":0.75,"t":"table"},{"x0":34.705,"x1":35.145,"y0":24.975,"y1":25.375,"h":0.45,"t":"chair"},{"x0":34.705,"x1":35.145,"y0":26.475,"y1":26.875,"h":0.45,"t":"chair"},{"x0":34.325,"x1":35.525,"y0":28.575,"y1":29.375,"h":0.75,"t":"table"},{"x0":34.705,"x1":35.145,"y0":28.025,"y1":28.425,"h":0.45,"t":"chair"},{"x0":34.705,"x1":35.145,"y0":29.525,"y1":29.925,"h":0.45,"t":"chair"},{"x0":37.242,"x1":38.442,"y0":25.525,"y1":26.325,"h":0.75,"t":"table"},{"x0":37.622,"x1":38.062,"y0":24.975,"y1":25.375,"h":0.45,"t":"chair"},{"x0":37.622,"x1":38.062,"y0":26.475,"y1":26.875,"h":0.45,"t":"chair"},{"x0":37.242,"x1":38.442,"y0":28.575,"y1":29.375,"h":0.75,"t":"table"},{"x0":37.622,"x1":38.062,"y0":28.025,"y1":28.425,"h":0.45,"t":"chair"},{"x0":37.622,"x1":38.062,"y0":29.525,"y1":29.925,"h":0.45,"t":"chair"},{"x0":31.75,"x1":38.1,"y0":33.2,"y1":34.4,"h":0.9,"t":"kitchen"},{"x0":30.65,"x1":39.2,"y0":31.5,"y1":32.2,"h":0.9,"t":"kitchen"}],"doors":[{"o":"H","c":6.6,"a":25.55,"b":26.45},{"o":"H","c":10.4,"a":25.7,"b":26.7},{"o":"H","c":10.4,"a":29.5,"b":31.3},{"o":"V","c":27.2,"a":13.95,"b":15.05},{"o":"V","c":27.2,"a":16.95,"b":17.85},{"o":"V","c":27.2,"a":19.15,"b":20.05},{"o":"V","c":27.2,"a":21.45,"b":22.35},{"o":"V","c":30.82,"a":13.7,"b":14.7},{"o":"H","c":10.4,"a":17.75,"b":18.65},{"o":"H","c":8.9,"a":3.62,"b":4.72},{"o":"V","c":2.9,"a":7.05,"b":7.95},{"o":"H","c":8.9,"a":8.42,"b":9.52},{"o":"V","c":7.7,"a":7.05,"b":7.95},{"o":"H","c":8.9,"a":13.0,"b":14.1},{"o":"V","c":12.5,"a":7.05,"b":7.95},{"o":"H","c":8.9,"a":15.55,"b":16.65},{"o":"V","c":17.35,"a":7.05,"b":7.95},{"o":"H","c":10.4,"a":22.38,"b":23.48},{"o":"V","c":21.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":36.72,"b":37.82},{"o":"V","c":36.25,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":40.45,"b":41.55},{"o":"V","c":40.4,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":44.48,"b":45.58},{"o":"V","c":43.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":48.45,"b":49.55},{"o":"V","c":48.4,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":52.37,"b":53.47},{"o":"V","c":51.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":56.2,"b":57.3},{"o":"V","c":56.15,"a":8.55,"b":9.45},{"o":"V","c":28.4,"a":25.6,"b":26.8},{"o":"V","c":28.4,"a":29.5,"b":30.4},{"o":"V","c":28.4,"a":31.55,"b":32.45},{"o":"H","c":40.2,"a":22.05,"b":23.45},{"o":"H","c":37.0,"a":22.25,"b":23.25},{"o":"H","c":37.0,"a":24.5,"b":25.4},{"o":"H","c":40.2,"a":27.9,"b":30.1},{"o":"H","c":37.0,"a":28.5,"b":30.1},{"o":"V","c":30.55,"a":25.2,"b":26.8},{"o":"H","c":31.4,"a":33.1,"b":34.9},{"o":"V","c":30.55,"a":34.1,"b":35.3},{"o":"V","c":39.3,"a":33.4,"b":34.6},{"o":"H","c":37.0,"a":31.45,"b":32.35},{"o":"V","c":30.55,"a":38.15,"b":39.05},{"o":"H","c":37.0,"a":34.2,"b":35.2},{"o":"H","c":40.2,"a":37.0,"b":38.6},{"o":"V","c":36.2,"a":38.1,"b":39.1}]},"3":{"z":5.56,"walls":[{"x0":0.2,"x1":2.7,"y0":3.0,"y1":3.4,"k":"new"},{"x0":4.45,"x1":6.43,"y0":3.0,"y1":3.4,"k":"new"},{"x0":9.35,"x1":11.18,"y0":3.0,"y1":3.4,"k":"new"},{"x0":14.1,"x1":15.3,"y0":3.0,"y1":3.4,"k":"new"},{"x0":18.23,"x1":21.05,"y0":3.0,"y1":3.4,"k":"new"},{"x0":22.78,"x1":24.98,"y0":3.0,"y1":3.4,"k":"new"},{"x0":27.12,"x1":27.58,"y0":3.0,"y1":3.4,"k":"new"},{"x0":30.43,"x1":30.83,"y0":3.0,"y1":3.4,"k":"new"},{"x0":33.02,"x1":34.5,"y0":3.0,"y1":3.4,"k":"new"},{"x0":37.43,"x1":39.08,"y0":3.0,"y1":3.4,"k":"new"},{"x0":40.8,"x1":42.4,"y0":3.0,"y1":3.4,"k":"new"},{"x0":45.33,"x1":46.98,"y0":3.0,"y1":3.4,"k":"new"},{"x0":49.3,"x1":49.75,"y0":3.0,"y1":3.4,"k":"new"},{"x0":53.23,"x1":54.88,"y0":3.0,"y1":3.4,"k":"new"},{"x0":56.6,"x1":57.8,"y0":3.0,"y1":3.4,"k":"new"},{"x0":5.28,"x1":6.9,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":8.7,"x1":11.18,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":12.7,"x1":13.4,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":15.2,"x1":15.9,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":18.57,"x1":21.18,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":22.75,"x1":24.5,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":25.8,"x1":26.03,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":31.73,"x1":31.98,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":33.3,"x1":34.93,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":36.05,"x1":36.55,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":37.7,"x1":39.5,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":40.65,"x1":42.78,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":43.9,"x1":44.38,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":45.93,"x1":47.4,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":48.9,"x1":50.4,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":51.8,"x1":52.53,"y0":12.3,"y1":12.73,"k":"exist"},{"x0":0.2,"x1":2.0,"y0":12.35,"y1":12.78,"k":"new"},{"x0":4.0,"x1":5.28,"y0":12.35,"y1":12.78,"k":"new"},{"x0":52.53,"x1":54.4,"y0":12.35,"y1":12.78,"k":"new"},{"x0":56.2,"x1":57.8,"y0":12.35,"y1":12.78,"k":"new"},{"x0":5.25,"x1":6.7,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":9.65,"x1":11.12,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":13.43,"x1":15.23,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":17.55,"x1":18.9,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":21.2,"x1":22.78,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":25.08,"x1":27.4,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":30.35,"x1":31.62,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":32.48,"x1":33.88,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":36.83,"x1":37.5,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":38.12,"x1":40.4,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":42.73,"x1":44.35,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":46.68,"x1":48.1,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":51.05,"x1":52.5,"y0":3.95,"y1":4.38,"k":"exist"},{"x0":5.25,"x1":5.7,"y0":3.95,"y1":5.33,"k":"exist"},{"x0":5.25,"x1":5.7,"y0":8.03,"y1":10.1,"k":"exist"},{"x0":52.05,"x1":52.5,"y0":3.95,"y1":5.33,"k":"exist"},{"x0":52.05,"x1":52.5,"y0":8.05,"y1":10.12,"k":"exist"},{"x0":0.2,"x1":0.65,"y0":3.0,"y1":4.6,"k":"new"},{"x0":0.2,"x1":0.65,"y0":6.6,"y1":12.78,"k":"new"},{"x0":57.35,"x1":57.8,"y0":3.0,"y1":5.4,"k":"new"},{"x0":57.35,"x1":57.8,"y0":7.4,"y1":12.78,"k":"new"},{"x0":24.1,"x1":24.5,"y0":12.8,"y1":13.3,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":14.7,"y1":16.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":18.5,"y1":20.9,"k":"exist"},{"x0":24.1,"x1":24.5,"y0":22.4,"y1":23.4,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":12.8,"y1":13.85,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":15.33,"y1":17.15,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":19.5,"y1":20.83,"k":"exist"},{"x0":33.35,"x1":33.75,"y0":22.58,"y1":23.4,"k":"exist"},{"x0":27.4,"x1":30.75,"y0":21.1,"y1":21.3,"k":"new"},{"x0":27.4,"x1":27.6,"y0":21.1,"y1":23.4,"k":"new"},{"x0":30.62,"x1":30.82,"y0":15.85,"y1":19.7,"k":"exist"},{"x0":30.75,"x1":33.35,"y0":15.6,"y1":15.85,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":23.35,"y1":24.3,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":26.9,"y1":28.2,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":31.0,"y1":31.6,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":34.6,"y1":35.0,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":37.6,"y1":38.2,"k":"exist"},{"x0":21.0,"x1":21.45,"y0":40.0,"y1":40.65,"k":"exist"},{"x0":17.95,"x1":18.4,"y0":22.9,"y1":40.65,"k":"rail"},{"x0":17.95,"x1":21.0,"y0":22.9,"y1":23.35,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":28.25,"y1":28.5,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":31.2,"y1":31.45,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":34.15,"y1":34.4,"k":"exist"},{"x0":17.95,"x1":21.0,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":23.35,"y1":24.7,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":26.5,"y1":28.3,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":30.1,"y1":32.6,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":34.6,"y1":37.0,"k":"exist"},{"x0":39.3,"x1":39.75,"y0":39.0,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":22.6,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":24.4,"x1":32.8,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":34.6,"x1":35.8,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":37.6,"x1":39.75,"y0":40.2,"y1":40.65,"k":"exist"},{"x0":21.0,"x1":27.3,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":32.2,"x1":39.75,"y0":23.35,"y1":23.8,"k":"exist"},{"x0":30.15,"x1":30.55,"y0":25.35,"y1":36.43,"k":"exist"},{"x0":21.45,"x1":28.4,"y0":28.62,"y1":28.88,"k":"exist"},{"x0":30.55,"x1":39.3,"y0":31.1,"y1":31.4,"k":"exist"}],"wins":[{"o":"h","a":2.7,"b":4.45,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":6.43,"b":9.35,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":11.18,"b":14.1,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":15.3,"b":18.23,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":21.05,"b":22.78,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":24.98,"b":27.12,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":27.58,"b":30.43,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":30.83,"b":33.02,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":34.5,"b":37.43,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":39.08,"b":40.8,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":42.4,"b":45.33,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":46.98,"b":49.3,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":49.75,"b":53.23,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":54.88,"b":56.6,"c0":3.0,"c1":3.4,"t":"win"},{"o":"h","a":6.9,"b":8.7,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":11.18,"b":12.7,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":13.4,"b":15.2,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":15.9,"b":18.57,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":21.18,"b":22.75,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":24.5,"b":25.8,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":26.03,"b":31.73,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":31.98,"b":33.3,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":34.93,"b":36.05,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":36.55,"b":37.7,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":39.5,"b":40.65,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":42.78,"b":43.9,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":44.38,"b":45.93,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":47.4,"b":48.9,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":50.4,"b":51.8,"c0":12.3,"c1":12.73,"t":"win"},{"o":"h","a":2.0,"b":4.0,"c0":12.35,"c1":12.78,"t":"win"},{"o":"h","a":54.4,"b":56.2,"c0":12.35,"c1":12.78,"t":"win"},{"o":"v","a":4.6,"b":6.6,"c0":0.2,"c1":0.65,"t":"win"},{"o":"v","a":5.4,"b":7.4,"c0":57.35,"c1":57.8,"t":"win"},{"o":"v","a":13.3,"b":14.7,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":16.9,"b":18.5,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":20.9,"b":22.4,"c0":24.1,"c1":24.5,"t":"win"},{"o":"v","a":13.85,"b":15.33,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":17.15,"b":19.5,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":20.83,"b":22.58,"c0":33.35,"c1":33.75,"t":"win"},{"o":"v","a":24.3,"b":26.9,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":28.2,"b":31.0,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":31.6,"b":34.6,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":35.0,"b":37.6,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":38.2,"b":40.0,"c0":21.0,"c1":21.45,"t":"win"},{"o":"v","a":24.7,"b":26.5,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":28.3,"b":30.1,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":32.6,"b":34.6,"c0":39.3,"c1":39.75,"t":"win"},{"o":"v","a":37.0,"b":39.0,"c0":39.3,"c1":39.75,"t":"win"},{"o":"h","a":22.6,"b":24.4,"c0":40.2,"c1":40.65,"t":"win"},{"o":"h","a":32.8,"b":34.6,"c0":40.2,"c1":40.65,"t":"win"},{"o":"h","a":35.8,"b":37.6,"c0":40.2,"c1":40.65,"t":"win"}],"cols":[{"x":27.35,"y":11.2,"s":0.375},{"x":30.6,"y":11.2,"s":0.375},{"x":27.35,"y":15.7,"s":0.375},{"x":30.6,"y":15.7,"s":0.375},{"x":27.35,"y":19.7,"s":0.375}],"rooms":[{"id":"3.S1","n":"Lekárska izba, príprava liekov","c":"zdrav","r":[24.3,27.4,3.4,6.6],"b":0,"a":9.9,"bt":null},{"id":"3.S2","n":"Sesterňa (služobňa)","c":"zdrav","r":[24.3,27.4,6.6,10.4],"b":0,"a":11.8,"bt":null},{"id":"3.D","n":"Denná miestnosť s kuchynkou a jedálňou","c":"spol","r":[27.4,33.7,3.4,10.4],"b":0,"a":44.1,"bt":null},{"id":"3.H","n":"Hala, lôžkový výťah","c":"kom","r":[27.55,30.62,12.8,21.1],"b":0,"a":25.5,"bt":null},{"id":"3.H2","n":"Podesta pri výťahu","c":"kom","r":[30.82,33.35,19.7,23.35],"b":0,"a":9.2,"bt":null},{"id":"3.SCH","n":"Schodisko","c":"vert","r":[30.82,33.35,15.85,19.7],"b":0,"a":9.7,"bt":null},{"id":"3.V","n":"Lôžkový výťah","c":"vert","r":[27.6,30.75,21.3,23.35],"b":0,"a":6.5,"bt":null},{"id":"3.K","n":"Asistovaná kúpeľňa","c":"hyg","r":[24.5,27.2,12.8,16.2],"b":0,"a":9.2,"bt":null},{"id":"3.CS","n":"Čistý sklad","c":"sklad","r":[24.5,27.2,16.2,18.6],"b":0,"a":6.5,"bt":null},{"id":"3.NS","n":"Nečistý sklad, výlevka","c":"sklad","r":[24.5,27.2,18.6,20.6],"b":0,"a":5.4,"bt":null},{"id":"3.WC","n":"WC personálu, upratovačka","c":"hyg","r":[24.5,27.2,20.6,23.35],"b":0,"a":7.4,"bt":null},{"id":"3.SP","n":"Sklad pomôcok (vozíky, chodítka)","c":"sklad","r":[30.82,33.35,12.8,15.6],"b":0,"a":7.1,"bt":null},{"id":"3.G","n":"Lodžie (galéria)","c":"ext","r":[18.4,21.0,23.35,40.2],"b":0,"a":43.8,"bt":null},{"id":"3.NC","n":"Chodba","c":"kom","r":[28.4,30.15,23.8,40.2],"b":0,"a":28.7,"bt":null},{"id":"3.NC0","n":"Chodba","c":"kom","r":[30.15,32.2,23.8,25.3],"b":0,"a":3.1,"bt":null},{"id":"3.C1","n":"Chodba","c":"kom","r":[0.65,24.3,10.4,12.35],"b":0,"a":46.1,"bt":null},{"id":"3.C4","n":"Chodba","c":"kom","r":[24.3,33.7,10.4,12.8],"b":0,"a":22.6,"bt":null},{"id":"3.C5","n":"Chodba","c":"kom","r":[33.7,57.35,10.4,12.35],"b":0,"a":46.1,"bt":null},{"id":"3.01","n":"Dvojlôžková izba","c":"izba","r":[0.65,5.45,3.4,10.4],"b":2,"a":33.6,"bt":[0.65,2.9,8.0,10.4]},{"id":"3.02","n":"Dvojlôžková izba","c":"izba","r":[5.45,10.25,3.4,10.4],"b":2,"a":33.6,"bt":[5.45,7.7,8.0,10.4]},{"id":"3.03","n":"Jednolôžková izba – nadštandard","c":"izba","r":[10.25,14.6,3.4,10.4],"b":1,"a":30.4,"bt":[10.25,12.5,8.0,10.4]},{"id":"3.04","n":"Dvojlôžková izba","c":"izba","r":[14.6,19.6,3.4,10.4],"b":2,"a":35.0,"bt":[14.6,16.85,8.0,10.4]},{"id":"3.05","n":"Jednolôžková izba – nadštandard","c":"izba","r":[19.6,24.3,3.4,10.4],"b":1,"a":32.9,"bt":[19.6,21.85,8.0,10.4]},{"id":"3.06","n":"Dvojlôžková izba","c":"izba","r":[33.7,38.3,3.4,10.4],"b":2,"a":32.2,"bt":[33.7,35.95,8.0,10.4]},{"id":"3.07","n":"Jednolôžková izba","c":"izba","r":[38.3,41.6,3.4,10.4],"b":1,"a":23.1,"bt":[38.3,40.4,8.0,10.4]},{"id":"3.08","n":"Dvojlôžková izba","c":"izba","r":[41.6,46.2,3.4,10.4],"b":2,"a":32.2,"bt":[41.6,43.85,8.0,10.4]},{"id":"3.09","n":"Jednolôžková izba","c":"izba","r":[46.2,49.3,3.4,10.4],"b":1,"a":21.7,"bt":[46.2,48.1,8.0,10.4]},{"id":"3.10","n":"Jednolôžková izba","c":"izba","r":[49.3,52.27,3.4,10.4],"b":1,"a":20.8,"bt":[49.3,51.07,8.0,10.4]},{"id":"3.11","n":"Dvojlôžková izba","c":"izba","r":[52.27,57.35,3.4,10.4],"b":2,"a":35.6,"bt":[52.27,54.52,8.0,10.4]},{"id":"3.NC2","n":"Chodba","c":"kom","r":[30.55,32.35,25.3,31.1],"b":0,"a":10.4,"bt":null},{"id":"3.NC3","n":"Chodba","c":"kom","r":[30.55,32.35,31.4,40.2],"b":0,"a":15.8,"bt":null},{"id":"3.NC4","n":"Chodba","c":"kom","r":[30.15,30.55,36.43,40.2],"b":0,"a":1.5,"bt":null},{"id":"N3.01","n":"Dvojlôžková izba","c":"izba","r":[21.45,28.4,23.8,28.62],"b":2,"a":33.5,"bt":[26.0,28.4,23.8,26.05]},{"id":"N3.02","n":"Dvojlôžková izba","c":"izba","r":[21.45,28.4,28.88,33.0],"b":2,"a":28.6,"bt":[26.0,28.4,28.88,31.13]},{"id":"N3.03","n":"Jednolôžková izba","c":"izba","r":[21.45,28.4,33.0,36.8],"b":1,"a":26.4,"bt":[26.0,28.4,33.0,35.25]},{"id":"N3.04","n":"Jednolôžková izba","c":"izba","r":[21.45,28.4,36.8,40.2],"b":1,"a":23.6,"bt":[26.0,28.4,36.8,39.0]},{"id":"N3.05","n":"Jednolôžková izba","c":"izba","r":[32.35,39.3,23.8,27.4],"b":1,"a":25.0,"bt":[32.35,34.75,23.8,26.05]},{"id":"N3.06","n":"Jednolôžková izba","c":"izba","r":[32.35,39.3,27.4,31.1],"b":1,"a":25.7,"bt":[32.35,34.75,27.4,29.65]},{"id":"N3.07","n":"Dvojlôžková izba","c":"izba","r":[32.35,39.3,31.4,35.8],"b":2,"a":30.6,"bt":[32.35,34.75,31.4,33.65]},{"id":"N3.08","n":"Dvojlôžková izba","c":"izba","r":[32.35,39.3,35.8,40.2],"b":2,"a":30.6,"bt":[32.35,34.75,35.8,38.05]}],"parts":[{"x0":24.3,"x1":25.55,"y0":6.54,"y1":6.66},{"x0":26.45,"x1":27.4,"y0":6.54,"y1":6.66},{"x0":24.24,"x1":24.36,"y0":3.42,"y1":10.4},{"x0":27.34,"x1":27.46,"y0":3.42,"y1":3.93},{"x0":27.34,"x1":27.46,"y0":4.4,"y1":10.4},{"x0":0.67,"x1":3.62,"y0":10.34,"y1":10.46},{"x0":4.72,"x1":5.23,"y0":10.34,"y1":10.46},{"x0":5.72,"x1":8.42,"y0":10.34,"y1":10.46},{"x0":9.52,"x1":13.0,"y0":10.34,"y1":10.46},{"x0":14.1,"x1":17.68,"y0":10.34,"y1":10.46},{"x0":18.78,"x1":22.53,"y0":10.34,"y1":10.46},{"x0":23.63,"x1":25.7,"y0":10.34,"y1":10.46},{"x0":26.7,"x1":29.5,"y0":10.34,"y1":10.46},{"x0":31.3,"x1":36.57,"y0":10.34,"y1":10.46},{"x0":37.67,"x1":40.45,"y0":10.34,"y1":10.46},{"x0":41.55,"x1":44.48,"y0":10.34,"y1":10.46},{"x0":45.58,"x1":48.15,"y0":10.34,"y1":10.46},{"x0":49.25,"x1":51.12,"y0":10.34,"y1":10.46},{"x0":52.52,"x1":55.39,"y0":10.34,"y1":10.46},{"x0":56.49,"x1":57.33,"y0":10.34,"y1":10.46},{"x0":33.64,"x1":33.76,"y0":3.42,"y1":3.93},{"x0":33.64,"x1":33.76,"y0":4.4,"y1":10.4},{"x0":30.84,"x1":33.33,"y0":19.64,"y1":19.76},{"x0":30.76,"x1":30.88,"y0":12.8,"y1":13.7},{"x0":30.76,"x1":30.88,"y0":14.7,"y1":15.58},{"x0":27.62,"x1":30.75,"y0":23.29,"y1":23.41},{"x0":30.69,"x1":30.81,"y0":21.32,"y1":23.35},{"x0":24.52,"x1":27.2,"y0":16.14,"y1":16.26},{"x0":27.14,"x1":27.26,"y0":12.8,"y1":13.95},{"x0":27.14,"x1":27.26,"y0":15.05,"y1":16.95},{"x0":27.14,"x1":27.26,"y0":17.85,"y1":19.15},{"x0":27.14,"x1":27.26,"y0":20.05,"y1":21.08},{"x0":24.52,"x1":27.2,"y0":18.54,"y1":18.66},{"x0":24.52,"x1":27.2,"y0":20.54,"y1":20.66},{"x0":5.39,"x1":5.51,"y0":3.42,"y1":3.93},{"x0":5.39,"x1":5.51,"y0":5.35,"y1":8.01},{"x0":5.39,"x1":5.51,"y0":10.12,"y1":10.4},{"x0":0.67,"x1":2.9,"y0":7.94,"y1":8.06},{"x0":5.72,"x1":7.7,"y0":7.94,"y1":8.06},{"x0":10.25,"x1":12.5,"y0":7.94,"y1":8.06},{"x0":14.6,"x1":16.85,"y0":7.94,"y1":8.06},{"x0":19.6,"x1":21.85,"y0":7.94,"y1":8.06},{"x0":33.7,"x1":35.95,"y0":7.94,"y1":8.06},{"x0":38.3,"x1":40.4,"y0":7.94,"y1":8.06},{"x0":41.6,"x1":43.85,"y0":7.94,"y1":8.06},{"x0":46.2,"x1":48.1,"y0":7.94,"y1":8.06},{"x0":49.3,"x1":51.07,"y0":7.94,"y1":8.06},{"x0":52.52,"x1":54.52,"y0":7.94,"y1":8.06},{"x0":2.84,"x1":2.96,"y0":8.0,"y1":8.55},{"x0":2.84,"x1":2.96,"y0":9.45,"y1":10.4},{"x0":10.19,"x1":10.31,"y0":3.42,"y1":3.93},{"x0":10.19,"x1":10.31,"y0":4.4,"y1":10.4},{"x0":7.64,"x1":7.76,"y0":8.0,"y1":8.55},{"x0":7.64,"x1":7.76,"y0":9.45,"y1":10.4},{"x0":14.54,"x1":14.66,"y0":3.42,"y1":3.93},{"x0":14.54,"x1":14.66,"y0":4.4,"y1":10.4},{"x0":12.44,"x1":12.56,"y0":8.0,"y1":8.55},{"x0":12.44,"x1":12.56,"y0":9.45,"y1":10.4},{"x0":19.54,"x1":19.66,"y0":3.42,"y1":10.4},{"x0":16.79,"x1":16.91,"y0":8.0,"y1":8.55},{"x0":16.79,"x1":16.91,"y0":9.45,"y1":10.4},{"x0":21.79,"x1":21.91,"y0":8.0,"y1":8.55},{"x0":21.79,"x1":21.91,"y0":9.45,"y1":10.4},{"x0":38.24,"x1":38.36,"y0":3.42,"y1":3.93},{"x0":38.24,"x1":38.36,"y0":4.4,"y1":10.4},{"x0":35.89,"x1":36.01,"y0":8.0,"y1":8.55},{"x0":35.89,"x1":36.01,"y0":9.45,"y1":10.4},{"x0":41.54,"x1":41.66,"y0":3.42,"y1":10.4},{"x0":40.34,"x1":40.46,"y0":8.0,"y1":8.55},{"x0":40.34,"x1":40.46,"y0":9.45,"y1":10.4},{"x0":46.14,"x1":46.26,"y0":3.42,"y1":10.4},{"x0":43.79,"x1":43.91,"y0":8.0,"y1":8.55},{"x0":43.79,"x1":43.91,"y0":9.45,"y1":10.4},{"x0":49.24,"x1":49.36,"y0":3.42,"y1":10.4},{"x0":48.04,"x1":48.16,"y0":8.0,"y1":8.55},{"x0":48.04,"x1":48.16,"y0":9.45,"y1":10.4},{"x0":52.21,"x1":52.33,"y0":3.42,"y1":3.93},{"x0":52.21,"x1":52.33,"y0":5.35,"y1":8.03},{"x0":52.21,"x1":52.33,"y0":10.14,"y1":10.4},{"x0":51.01,"x1":51.13,"y0":8.0,"y1":8.55},{"x0":51.01,"x1":51.13,"y0":9.45,"y1":10.4},{"x0":54.46,"x1":54.58,"y0":8.0,"y1":8.55},{"x0":54.46,"x1":54.58,"y0":9.45,"y1":10.4},{"x0":27.32,"x1":28.4,"y0":23.74,"y1":23.86},{"x0":28.34,"x1":28.46,"y0":23.8,"y1":26.79},{"x0":28.34,"x1":28.46,"y0":27.89,"y1":28.6},{"x0":28.34,"x1":28.46,"y0":28.9,"y1":31.51},{"x0":28.34,"x1":28.46,"y0":32.61,"y1":35.47},{"x0":28.34,"x1":28.46,"y0":36.57,"y1":39.05},{"x0":26.0,"x1":26.55,"y0":25.99,"y1":26.11},{"x0":27.45,"x1":28.4,"y0":25.99,"y1":26.11},{"x0":32.35,"x1":33.3,"y0":25.99,"y1":26.11},{"x0":34.2,"x1":34.75,"y0":25.99,"y1":26.11},{"x0":25.94,"x1":26.06,"y0":23.82,"y1":26.05},{"x0":25.94,"x1":26.06,"y0":28.9,"y1":31.13},{"x0":25.94,"x1":26.06,"y0":33.0,"y1":35.25},{"x0":25.94,"x1":26.06,"y0":36.8,"y1":39.0},{"x0":21.47,"x1":28.4,"y0":32.94,"y1":33.06},{"x0":26.0,"x1":26.55,"y0":31.07,"y1":31.19},{"x0":27.45,"x1":28.4,"y0":31.07,"y1":31.19},{"x0":21.47,"x1":28.4,"y0":36.74,"y1":36.86},{"x0":26.0,"x1":26.55,"y0":35.19,"y1":35.31},{"x0":27.45,"x1":28.4,"y0":35.19,"y1":35.31},{"x0":26.0,"x1":26.55,"y0":38.94,"y1":39.06},{"x0":27.45,"x1":28.4,"y0":38.94,"y1":39.06},{"x0":32.35,"x1":39.28,"y0":27.34,"y1":27.46},{"x0":32.29,"x1":32.41,"y0":23.82,"y1":26.18},{"x0":32.29,"x1":32.41,"y0":27.28,"y1":29.83},{"x0":32.29,"x1":32.41,"y0":30.93,"y1":31.08},{"x0":32.29,"x1":32.41,"y0":31.42,"y1":34.17},{"x0":32.29,"x1":32.41,"y0":35.27,"y1":38.57},{"x0":32.29,"x1":32.41,"y0":39.67,"y1":40.18},{"x0":34.69,"x1":34.81,"y0":23.82,"y1":26.05},{"x0":34.69,"x1":34.81,"y0":27.4,"y1":29.65},{"x0":34.69,"x1":34.81,"y0":31.42,"y1":33.65},{"x0":34.69,"x1":34.81,"y0":35.8,"y1":38.05},{"x0":32.35,"x1":33.3,"y0":29.59,"y1":29.71},{"x0":34.2,"x1":34.75,"y0":29.59,"y1":29.71},{"x0":32.35,"x1":39.28,"y0":35.74,"y1":35.86},{"x0":32.35,"x1":33.3,"y0":33.59,"y1":33.71},{"x0":34.2,"x1":34.75,"y0":33.59,"y1":33.71},{"x0":32.35,"x1":33.3,"y0":37.99,"y1":38.11},{"x0":34.2,"x1":34.75,"y0":37.99,"y1":38.11}],"furn":[{"x0":27.5,"x1":28.1,"y0":6.4,"y1":10.0,"h":0.9,"t":"kitchen"},{"x0":30.45,"x1":31.65,"y0":4.2,"y1":5.0,"h":0.75,"t":"table"},{"x0":30.45,"x1":31.65,"y0":6.2,"y1":7.0,"h":0.75,"t":"table"},{"x0":31.1,"x1":33.4,"y0":8.0,"y1":8.9,"h":0.45,"t":"sofa"},{"x0":3.35,"x1":5.45,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":5.0,"x1":5.45,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":3.35,"x1":5.45,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":5.0,"x1":5.45,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":1.25,"x1":2.05,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":2.95,"x1":3.55,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":0.75,"x1":1.65,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":2.3,"x1":2.8,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":8.15,"x1":10.25,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":9.8,"x1":10.25,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":8.15,"x1":10.25,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":9.8,"x1":10.25,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":6.05,"x1":6.85,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":7.75,"x1":8.35,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":5.55,"x1":6.45,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":7.1,"x1":7.6,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":12.5,"x1":14.6,"y0":4.85,"y1":5.8,"h":0.55,"t":"bed"},{"x0":14.15,"x1":14.6,"y0":5.85,"y1":6.3,"h":0.55,"t":"night"},{"x0":10.85,"x1":11.65,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":12.55,"x1":13.15,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":10.35,"x1":11.25,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":11.9,"x1":12.4,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":17.5,"x1":19.6,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":19.15,"x1":19.6,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":17.5,"x1":19.6,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":19.15,"x1":19.6,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":15.2,"x1":16.0,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":16.9,"x1":17.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":14.7,"x1":15.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":16.25,"x1":16.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":22.2,"x1":24.3,"y0":4.85,"y1":5.8,"h":0.55,"t":"bed"},{"x0":23.85,"x1":24.3,"y0":5.85,"y1":6.3,"h":0.55,"t":"night"},{"x0":20.2,"x1":21.0,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":21.9,"x1":22.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":19.7,"x1":20.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":21.25,"x1":21.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":36.2,"x1":38.3,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":37.85,"x1":38.3,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":36.2,"x1":38.3,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":37.85,"x1":38.3,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":34.3,"x1":35.1,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":36.0,"x1":36.6,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":33.8,"x1":34.7,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":35.35,"x1":35.85,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":39.5,"x1":41.6,"y0":4.85,"y1":5.8,"h":0.55,"t":"bed"},{"x0":41.15,"x1":41.6,"y0":5.85,"y1":6.3,"h":0.55,"t":"night"},{"x0":38.9,"x1":39.7,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":40.45,"x1":41.05,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":38.4,"x1":39.3,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":39.8,"x1":40.3,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":44.1,"x1":46.2,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":45.75,"x1":46.2,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":44.1,"x1":46.2,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":45.75,"x1":46.2,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":42.2,"x1":43.0,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":43.9,"x1":44.5,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":41.7,"x1":42.6,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":43.25,"x1":43.75,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":47.2,"x1":49.3,"y0":4.85,"y1":5.8,"h":0.55,"t":"bed"},{"x0":48.85,"x1":49.3,"y0":5.85,"y1":6.3,"h":0.55,"t":"night"},{"x0":46.8,"x1":47.6,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":48.15,"x1":48.75,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":46.3,"x1":47.2,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":47.5,"x1":48.0,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":50.17,"x1":52.27,"y0":4.85,"y1":5.8,"h":0.55,"t":"bed"},{"x0":51.82,"x1":52.27,"y0":5.85,"y1":6.3,"h":0.55,"t":"night"},{"x0":49.9,"x1":50.7,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":51.12,"x1":51.72,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":49.4,"x1":50.3,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":50.47,"x1":50.97,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":55.25,"x1":57.35,"y0":4.65,"y1":5.6,"h":0.55,"t":"bed"},{"x0":56.9,"x1":57.35,"y0":5.65,"y1":6.1,"h":0.55,"t":"night"},{"x0":55.25,"x1":57.35,"y0":6.7,"y1":7.65,"h":0.55,"t":"bed"},{"x0":56.9,"x1":57.35,"y0":7.7,"y1":8.15,"h":0.55,"t":"night"},{"x0":52.87,"x1":53.67,"y0":4.615,"y1":5.415,"h":0.75,"t":"table"},{"x0":54.57,"x1":55.17,"y0":8.3,"y1":9.5,"h":2.0,"t":"wardrobe"},{"x0":52.37,"x1":53.27,"y0":8.1,"y1":9.0,"h":0.05,"t":"shower"},{"x0":53.92,"x1":54.42,"y0":9.65,"y1":10.3,"h":0.45,"t":"wc"},{"x0":22.25,"x1":23.2,"y0":26.52,"y1":28.62,"h":0.55,"t":"bed"},{"x0":23.25,"x1":23.7,"y0":28.17,"y1":28.62,"h":0.55,"t":"night"},{"x0":24.35,"x1":25.3,"y0":26.52,"y1":28.62,"h":0.55,"t":"bed"},{"x0":25.35,"x1":25.8,"y0":28.17,"y1":28.62,"h":0.55,"t":"night"},{"x0":21.95,"x1":22.75,"y0":24.2,"y1":25.0,"h":0.75,"t":"table"},{"x0":26.1,"x1":27.0,"y0":23.9,"y1":24.8,"h":0.05,"t":"shower"},{"x0":27.8,"x1":28.3,"y0":25.3,"y1":25.95,"h":0.45,"t":"wc"},{"x0":22.25,"x1":23.2,"y0":30.9,"y1":33.0,"h":0.55,"t":"bed"},{"x0":23.25,"x1":23.7,"y0":32.55,"y1":33.0,"h":0.55,"t":"night"},{"x0":24.35,"x1":25.3,"y0":30.9,"y1":33.0,"h":0.55,"t":"bed"},{"x0":25.35,"x1":25.8,"y0":32.55,"y1":33.0,"h":0.55,"t":"night"},{"x0":21.95,"x1":22.75,"y0":29.28,"y1":30.08,"h":0.75,"t":"table"},{"x0":26.1,"x1":27.0,"y0":28.98,"y1":29.88,"h":0.05,"t":"shower"},{"x0":27.8,"x1":28.3,"y0":30.38,"y1":31.03,"h":0.45,"t":"wc"},{"x0":22.45,"x1":23.4,"y0":34.7,"y1":36.8,"h":0.55,"t":"bed"},{"x0":23.45,"x1":23.9,"y0":36.35,"y1":36.8,"h":0.55,"t":"night"},{"x0":21.95,"x1":22.75,"y0":33.4,"y1":34.2,"h":0.75,"t":"table"},{"x0":26.1,"x1":27.0,"y0":33.1,"y1":34.0,"h":0.05,"t":"shower"},{"x0":27.8,"x1":28.3,"y0":34.5,"y1":35.15,"h":0.45,"t":"wc"},{"x0":22.45,"x1":23.4,"y0":38.1,"y1":40.2,"h":0.55,"t":"bed"},{"x0":23.45,"x1":23.9,"y0":39.75,"y1":40.2,"h":0.55,"t":"night"},{"x0":21.95,"x1":22.75,"y0":37.2,"y1":38.0,"h":0.75,"t":"table"},{"x0":26.1,"x1":27.0,"y0":36.9,"y1":37.8,"h":0.05,"t":"shower"},{"x0":27.8,"x1":28.3,"y0":38.25,"y1":38.9,"h":0.45,"t":"wc"},{"x0":37.35,"x1":38.3,"y0":25.3,"y1":27.4,"h":0.55,"t":"bed"},{"x0":36.85,"x1":37.3,"y0":26.95,"y1":27.4,"h":0.55,"t":"night"},{"x0":38.0,"x1":38.8,"y0":24.2,"y1":25.0,"h":0.75,"t":"table"},{"x0":32.45,"x1":33.35,"y0":23.9,"y1":24.8,"h":0.05,"t":"shower"},{"x0":34.15,"x1":34.65,"y0":25.3,"y1":25.95,"h":0.45,"t":"wc"},{"x0":37.35,"x1":38.3,"y0":29.0,"y1":31.1,"h":0.55,"t":"bed"},{"x0":36.85,"x1":37.3,"y0":30.65,"y1":31.1,"h":0.55,"t":"night"},{"x0":38.0,"x1":38.8,"y0":27.8,"y1":28.6,"h":0.75,"t":"table"},{"x0":32.45,"x1":33.35,"y0":27.5,"y1":28.4,"h":0.05,"t":"shower"},{"x0":34.15,"x1":34.65,"y0":28.9,"y1":29.55,"h":0.45,"t":"wc"},{"x0":37.55,"x1":38.5,"y0":33.7,"y1":35.8,"h":0.55,"t":"bed"},{"x0":37.05,"x1":37.5,"y0":35.35,"y1":35.8,"h":0.55,"t":"night"},{"x0":35.45,"x1":36.4,"y0":33.7,"y1":35.8,"h":0.55,"t":"bed"},{"x0":34.95,"x1":35.4,"y0":35.35,"y1":35.8,"h":0.55,"t":"night"},{"x0":38.0,"x1":38.8,"y0":31.8,"y1":32.6,"h":0.75,"t":"table"},{"x0":32.45,"x1":33.35,"y0":31.5,"y1":32.4,"h":0.05,"t":"shower"},{"x0":34.15,"x1":34.65,"y0":32.9,"y1":33.55,"h":0.45,"t":"wc"},{"x0":37.55,"x1":38.5,"y0":38.1,"y1":40.2,"h":0.55,"t":"bed"},{"x0":37.05,"x1":37.5,"y0":39.75,"y1":40.2,"h":0.55,"t":"night"},{"x0":35.45,"x1":36.4,"y0":38.1,"y1":40.2,"h":0.55,"t":"bed"},{"x0":34.95,"x1":35.4,"y0":39.75,"y1":40.2,"h":0.55,"t":"night"},{"x0":38.0,"x1":38.8,"y0":36.2,"y1":37.0,"h":0.75,"t":"table"},{"x0":32.45,"x1":33.35,"y0":35.9,"y1":36.8,"h":0.05,"t":"shower"},{"x0":34.15,"x1":34.65,"y0":37.3,"y1":37.95,"h":0.45,"t":"wc"}],"doors":[{"o":"H","c":6.6,"a":25.55,"b":26.45},{"o":"H","c":10.4,"a":25.7,"b":26.7},{"o":"H","c":10.4,"a":29.5,"b":31.3},{"o":"V","c":27.2,"a":13.95,"b":15.05},{"o":"V","c":27.2,"a":16.95,"b":17.85},{"o":"V","c":27.2,"a":19.15,"b":20.05},{"o":"V","c":27.2,"a":21.45,"b":22.35},{"o":"V","c":30.82,"a":13.7,"b":14.7},{"o":"H","c":10.4,"a":3.62,"b":4.72},{"o":"V","c":2.9,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":8.42,"b":9.52},{"o":"V","c":7.7,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":13.0,"b":14.1},{"o":"V","c":12.5,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":17.68,"b":18.78},{"o":"V","c":16.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":22.53,"b":23.63},{"o":"V","c":21.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":36.57,"b":37.67},{"o":"V","c":35.95,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":40.45,"b":41.55},{"o":"V","c":40.4,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":44.48,"b":45.58},{"o":"V","c":43.85,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":48.15,"b":49.25},{"o":"V","c":48.1,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":51.12,"b":52.22},{"o":"V","c":51.07,"a":8.55,"b":9.45},{"o":"H","c":10.4,"a":55.39,"b":56.49},{"o":"V","c":54.52,"a":8.55,"b":9.45},{"o":"V","c":28.4,"a":26.79,"b":27.89},{"o":"H","c":26.05,"a":26.55,"b":27.45},{"o":"V","c":28.4,"a":31.51,"b":32.61},{"o":"H","c":31.13,"a":26.55,"b":27.45},{"o":"V","c":28.4,"a":35.47,"b":36.57},{"o":"H","c":35.25,"a":26.55,"b":27.45},{"o":"V","c":28.4,"a":39.05,"b":40.15},{"o":"H","c":39.0,"a":26.55,"b":27.45},{"o":"V","c":32.35,"a":26.18,"b":27.28},{"o":"H","c":26.05,"a":33.3,"b":34.2},{"o":"V","c":32.35,"a":29.83,"b":30.93},{"o":"H","c":29.65,"a":33.3,"b":34.2},{"o":"V","c":32.35,"a":34.17,"b":35.27},{"o":"H","c":33.65,"a":33.3,"b":34.2},{"o":"V","c":32.35,"a":38.57,"b":39.67},{"o":"H","c":38.05,"a":33.3,"b":34.2}]}}};
+</script>
+<script>
+{
+const err = m => { const e = document.getElementById('err'); e.style.display = 'block'; e.textContent = m; };
+window.addEventListener('error', e => err('Chyba: ' + e.message));
+if (!window.THREE) { err('Nepodarilo sa načítať knižnicu Three.js.'); }
+const H = 2.78, CEIL = 2.53;
+const S = { floor: 0, colors: true, changes: false, labels: true, site: true, top: false, sel: null };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CAT = DATA.cat;
+const SHORT = { 'Dvojlôžková izba': 'Izba 2-lôžková', 'Jednolôžková izba': 'Izba 1-lôžková', 'Jednolôžková izba – nadštandard': 'Izba 1-lôžková nadštandard' };
+
+// ---------------------------------------------------------------- renderer, scéna
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const SUNV = new THREE.Vector3(-55, 85, -70).normalize();
+function makeSky() {
+  return new THREE.Mesh(new THREE.SphereGeometry(900, 40, 20), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sunDir: { value: SUNV } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vP; uniform vec3 sunDir; void main(){ vec3 d = normalize(vP); float h = clamp(d.y, 0.0, 1.0);
+      vec3 hor = vec3(0.80, 0.87, 0.92), top = vec3(0.27, 0.50, 0.82); vec3 c = mix(hor, top, pow(h, 0.5));
+      float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.88, 0.66) * (pow(s, 900.0) * 3.0 + pow(s, 12.0) * 0.22);
+      float cl = sin(d.x * 9.0 + 1.3) * sin(d.z * 7.0) * sin(d.x * 3.0 - d.z * 4.0); c = mix(c, vec3(1.0), smoothstep(0.35, 0.9, cl) * smoothstep(0.05, 0.5, h) * 0.35);
+      if (d.y < 0.0) c = mix(hor, vec3(0.55, 0.62, 0.52), clamp(-d.y * 5.0, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0); }`
+  }));
+}
+const skyMesh = makeSky(); scene.add(skyMesh);
+{ const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); es.add(makeSky()); scene.environment = pm.fromScene(es, 0.03).texture; pm.dispose(); }
+scene.fog = new THREE.Fog('#cfdde4', 220, 640);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 1200);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 6; controls.maxDistance = 320;
+const CX = 29, CZ = 18;
+camera.position.set(CX - 62, 52, CZ - 70); controls.target.set(CX, 2, CZ - 2);
+
+scene.add(new THREE.HemisphereLight('#dfeaf4', '#7b7464', 0.28));
+const sun = new THREE.DirectionalLight('#fff4e2', 1.55);
+sun.position.set(CX - 55, 85, CZ - 70); sun.target.position.set(CX, 0, CZ);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3;
+const sc = sun.shadow.camera; sc.left = -85; sc.right = 85; sc.top = 85; sc.bottom = -85; sc.near = 10; sc.far = 260; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+
+// ---------------------------------------------------------------- textúry
+function canvasTex(draw, size = 256, rep = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+}
+function noise(g, s, base, vars, n) { g.fillStyle = base; g.fillRect(0, 0, s, s); for (let i = 0; i < n; i++) { g.fillStyle = vars[i % vars.length]; const x = Math.random() * s, y = Math.random() * s, r = Math.random() * 2.2 + 0.4; g.fillRect(x, y, r, r * 1.6); } }
+function blobs(g, s, n, cols, r0, r1, alpha) {
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() * s, y = Math.random() * s, r = r0 + Math.random() * (r1 - r0), c = cols[i % cols.length];
+    for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, c + alpha); gr.addColorStop(1, c + '00'); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r);
+    }
+  }
+}
+const TX = {
+  grass: canvasTex((g, s) => { noise(g, s, '#6c8c4b', ['#7d9b58', '#5f7f42', '#86a362', '#668748', '#90a96a', '#557a3c'], 26000); blobs(g, s, 46, ['#8aa65a', '#5a7c3d', '#9bab62', '#6f8a46'], 40, 110, '55'); }, 512),
+  meadow: canvasTex((g, s) => { noise(g, s, '#8a9a5a', ['#9aa866', '#7a8c4e', '#a7ad6c', '#8f9f5c', '#b3b276'], 24000); blobs(g, s, 50, ['#b0a965', '#7d8c4a', '#a3a96a'], 40, 120, '55'); }, 512),
+  paving: canvasTex((g, s) => { noise(g, s, '#c9c5bb', ['#c2beb4', '#d0ccc2', '#bdb9ae'], 5000); g.strokeStyle = 'rgba(90,85,75,.4)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * s / 4); g.lineTo(s, i * s / 4); g.stroke(); g.beginPath(); g.moveTo(i * s / 4, 0); g.lineTo(i * s / 4, s); g.stroke(); } blobs(g, s, 14, ['#a9a59a', '#d8d4c8'], 30, 80, '40'); }),
+  asphalt: canvasTex((g, s) => { noise(g, s, '#52545a', ['#4a4c51', '#5c5e63', '#686a70', '#45474b', '#74767b'], 22000); blobs(g, s, 22, ['#3f4145', '#6a6c70'], 30, 90, '44'); }, 512),
+  sand: canvasTex((g, s) => noise(g, s, '#d9c9a3', ['#cfbd95', '#e3d5b2', '#c9b68c'], 9000)),
+  plaster: canvasTex((g, s) => { noise(g, s, '#ece9e1', ['#e4e1d8', '#f2efe8', '#dedad0', '#e9e5db'], 9000); blobs(g, s, 22, ['#d8d3c6', '#f5f3ee'], 30, 100, '33'); }, 256),
+  concrete: canvasTex((g, s) => { noise(g, s, '#c9c6bf', ['#bdbab2', '#d3d0c9', '#b4b1a9', '#cfccc4'], 9000); blobs(g, s, 18, ['#aaa79f', '#dcd9d2'], 30, 90, '44'); g.strokeStyle = 'rgba(70,68,62,.25)'; g.lineWidth = 1.5; g.strokeRect(0, 0, s, s); }, 256),
+  roof: canvasTex((g, s) => { noise(g, s, '#6c6b68', ['#5e5d5a', '#7b7a76', '#85847f', '#55544f'], 14000); blobs(g, s, 16, ['#4d4c49', '#8d8b86'], 30, 90, '44'); }, 256),
+  gabion: canvasTex((g, s) => { g.fillStyle = '#8c877d'; g.fillRect(0, 0, s, s); for (let i = 0; i < 480; i++) { g.fillStyle = ['#a39e93', '#7b766c', '#b2ada1', '#958f84'][i % 4]; g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, 8 + Math.random() * 10, 6 + Math.random() * 7, Math.random() * 3, 0, 6.3); g.fill(); } g.strokeStyle = 'rgba(40,40,40,.5)'; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s / 4, 0); g.lineTo(i * s / 4, s); g.moveTo(0, i * s / 4); g.lineTo(s, i * s / 4); g.stroke(); } }),
+  wood: canvasTex((g, s) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#c49a6c', '#b88d5f', '#cfa776', '#bf9566'][i % 4]; g.fillRect(0, i * s / 8, s, s / 8); g.fillStyle = 'rgba(80,50,20,.25)'; g.fillRect(0, i * s / 8, s, 1); } }),
+};
+function texMat(tex, w, h, extra = {}) { const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w, h); return new THREE.MeshStandardMaterial(Object.assign({ map: t, bumpMap: t, bumpScale: 0.6, roughness: 0.95, envMapIntensity: 0.5 }, extra)); }
+
+// ---------------------------------------------------------------- materiály
+const M = {
+  wall: new THREE.MeshStandardMaterial({ map: TX.plaster, bumpMap: TX.plaster, bumpScale: 0.8, color: '#ffffff', roughness: 0.92, envMapIntensity: 0.45 }),
+  wallNew: new THREE.MeshStandardMaterial({ map: TX.plaster, bumpMap: TX.plaster, bumpScale: 0.8, color: '#fff7ec', roughness: 0.92, envMapIntensity: 0.45 }),
+  part: new THREE.MeshStandardMaterial({ color: '#faf9f6', roughness: 0.92 }),
+  slab: new THREE.MeshStandardMaterial({ map: TX.concrete, bumpMap: TX.concrete, bumpScale: 0.8, color: '#ffffff', roughness: 0.95, envMapIntensity: 0.4 }),
+  roof: new THREE.MeshStandardMaterial({ map: TX.roof, bumpMap: TX.roof, bumpScale: 1.0, color: '#ffffff', roughness: 0.96, envMapIntensity: 0.4 }),
+  rail: new THREE.MeshStandardMaterial({ color: '#e4e2dc', roughness: 0.85 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#7fa3b8', roughness: 0.04, metalness: 0.55, transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 1.6 }),
+  frame: new THREE.MeshStandardMaterial({ color: '#33363a', roughness: 0.45, metalness: 0.5, envMapIntensity: 0.9 }),
+  sill: new THREE.MeshStandardMaterial({ color: '#cfcac0', roughness: 0.6 }),
+  metal: new THREE.MeshStandardMaterial({ color: '#4b4f53', roughness: 0.45, metalness: 0.6 }),
+  steel: new THREE.MeshStandardMaterial({ color: '#7f8589', roughness: 0.35, metalness: 0.8, envMapIntensity: 1.1 }),
+  wood: new THREE.MeshStandardMaterial({ color: '#a8794d', roughness: 0.7 }),
+  woodL: new THREE.MeshStandardMaterial({ color: '#c9a476', roughness: 0.7 }),
+  white: new THREE.MeshStandardMaterial({ color: '#fbfbf8', roughness: 0.6 }),
+  fabric: new THREE.MeshStandardMaterial({ color: '#8ea4a8', roughness: 0.95 }),
+  fabric2: new THREE.MeshStandardMaterial({ color: '#c8b48e', roughness: 0.95 }),
+  blue: new THREE.MeshStandardMaterial({ color: '#7fa7c0', roughness: 0.7 }),
+  plant: new THREE.MeshStandardMaterial({ color: '#5f8a4a', roughness: 0.9 }),
+  kitchen: new THREE.MeshStandardMaterial({ color: '#d7d9d8', roughness: 0.4, metalness: 0.4 }),
+  cut: new THREE.MeshBasicMaterial({ color: '#d0021b', transparent: true, opacity: 0.45, depthWrite: false }),
+  water: new THREE.MeshStandardMaterial({ color: '#6aa9c6', roughness: 0.1, metalness: 0.3 }),
+  soil: new THREE.MeshStandardMaterial({ color: '#6b5741', roughness: 1 }),
+  earth: new THREE.MeshStandardMaterial({ color: '#8d8a80', roughness: 1 }),
+  line: new THREE.MeshStandardMaterial({ color: '#f2f2ee', roughness: 0.7 }),
+  yellow: new THREE.MeshStandardMaterial({ color: '#e1b72e', roughness: 0.7 }),
+  red: new THREE.MeshStandardMaterial({ color: '#b5482b', roughness: 0.8 }),
+  gabion: texMat(TX.gabion, 20, 1),
+  lift: new THREE.MeshStandardMaterial({ color: '#a7adb1', roughness: 0.35, metalness: 0.7 }),
+};
+const floorMat = {};
+for (const k in CAT) floorMat[k] = new THREE.MeshStandardMaterial({ color: CAT[k][1], roughness: 0.85 });
+const realMat = {
+  izba: texMat(TX.wood, 3, 3, { roughness: 0.6 }), spol: texMat(TX.wood, 3, 3, { roughness: 0.6 }), jed: texMat(TX.wood, 3, 3, { roughness: 0.6 }),
+  hyg: new THREE.MeshStandardMaterial({ color: '#dfe3e2', roughness: 0.4 }), kuch: new THREE.MeshStandardMaterial({ color: '#c9ccca', roughness: 0.5 }),
+  kom: new THREE.MeshStandardMaterial({ color: '#d4d0c6', roughness: 0.6 }), ext: texMat(TX.paving, 2, 2),
+  def: new THREE.MeshStandardMaterial({ color: '#d8d4ca', roughness: 0.7 }),
+};
+const selMat = new THREE.MeshStandardMaterial({ color: '#b5482b', roughness: 0.7, emissive: '#5a1d0c', emissiveIntensity: 0.25 });
+const lin = m => { if (m.color && !m.map) m.color.convertSRGBToLinear(); if (m.emissive) m.emissive.convertSRGBToLinear(); };
+const linAll = () => { [M, floorMat, realMat].forEach(o => Object.values(o).forEach(lin)); lin(selMat); };
+
+// ---------------------------------------------------------------- dávkovanie geometrie
+function boxUV(g, k = 0.33) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v;
+    if (ay >= ax && ay >= az) { u = p.getX(i); v = p.getZ(i); } else if (ax >= az) { u = p.getZ(i); v = p.getY(i); } else { u = p.getX(i); v = p.getY(i); }
+    uv.setXY(i, u * k, v * k);
+  }
+}
+function merge(geos) {
+  let n = 0; const arr = geos.map(g => g.index ? g.toNonIndexed() : g); arr.forEach(g => n += g.attributes.position.count);
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let o = 0;
+  for (const g of arr) { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); uv.set(g.attributes.uv.array, o * 2); o += g.attributes.position.count; }
+  const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); m.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (arr.every(g => g.attributes.color)) { const col = new Float32Array(n * 3); let q = 0; for (const g of arr) { col.set(g.attributes.color.array, q * 3); q += g.attributes.position.count; } m.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  return m;
+}
+class Batch {
+  constructor(group) { this.g = group; this.m = {}; }
+  box(mat, x0, x1, y0, y1, z0, z1) {
+    if (this.dz) { z0 += this.dz; z1 += this.dz; }
+    if (x1 - x0 < 0.005 || y1 - y0 < 0.005 || z1 - z0 < 0.002) return;
+    (this.m[mat] = this.m[mat] || []).push(new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0).translate((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2));
+  }
+  geo(mat, g) { if (this.dz) g.translate(0, this.dz, 0); (this.m[mat] = this.m[mat] || []).push(g); }
+  flush() {
+    for (const k in this.m) {
+      const mg = merge(this.m[k]); if (['wall', 'wallNew', 'slab', 'roof', 'earth', 'part'].includes(k)) boxUV(mg, k === 'roof' ? 0.5 : 0.35); const mesh = new THREE.Mesh(mg, M[k]); mesh.castShadow = !['glass', 'cut', 'line'].includes(k); mesh.receiveShadow = true;
+      mesh.userData.mat = k; this.g.add(mesh);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- budova
+const floorGroups = {}, roomMeshes = [], labelDefs = { 1: [], 2: [], 3: [] }, cutMeshes = [], newWallMeshes = [];
+const FOOT = {
+  1: [[0, 24.3, 0, 12.7], [24.3, 33.7, 3, 12.8], [33.7, 57.75, 3, 12.8], [24.1, 33.75, 12.8, 23.4], [21, 39.75, 23.35, 40.65]],
+  2: [[0.2, 57.8, 3, 12.78], [0, 24.3, 0, 3], [24, 34, 1.75, 3], [24.1, 33.75, 12.78, 23.4], [17.95, 39.75, 22.9, 40.65]],
+  3: [[0.2, 57.8, 3, 12.78], [24.1, 33.75, 12.78, 23.4], [17.95, 39.75, 22.9, 40.65]],
+};
+function buildFloor(fl) {
+  const F = DATA.floors[fl], z = F.z, top = z + H;
+  const grp = new THREE.Group(); grp.name = 'floor' + fl; scene.add(grp); floorGroups[fl] = grp;
+  const B = new Batch(grp);
+  for (const f of FOOT[fl]) B.box('slab', f[0], f[1], f[2], f[3], z - (fl === 1 ? 0.35 : 0.25), z);
+  if (fl === 2) { // terasa nad galériou a balkón jadra – zábradlie
+    B.box('rail', 0, 24.0, 0, 0.12, z, z + 1.05); B.box('rail', 0, 0.12, 0, 3, z, z + 1.05);
+    B.box('rail', 24, 34, 1.75, 1.85, z, z + 1.05);
+  }
+  // podlahy miestností
+  for (const r of F.rooms) {
+    const [x0, x1, y0, y1] = r.r;
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.03, y1 - y0), floorMat[r.c]);
+    mesh.position.set((x0 + x1) / 2, z + 0.015, (y0 + y1) / 2); mesh.receiveShadow = true;
+    mesh.userData = { room: r, fl }; grp.add(mesh); roomMeshes.push(mesh);
+    if (r.bt) { const b = r.bt; const bm = new THREE.Mesh(new THREE.BoxGeometry(b[1] - b[0], 0.03, b[3] - b[2]), floorMat.hyg); bm.position.set((b[0] + b[1]) / 2, z + 0.02, (b[2] + b[3]) / 2); bm.receiveShadow = true; bm.userData = { room: r, fl, bath: true }; grp.add(bm); roomMeshes.push(bm); }
+    if (!(r.c === 'kom' && r.n === 'Chodba')) labelDefs[fl].push({ r, x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: z + 0.6 });
+  }
+  // steny
+  for (const w of F.walls) {
+    const k = w.k;
+    if (k === 'rail') { B.box('rail', w.x0, w.x1, w.y0, w.y1, z, z + 1.05); continue; }
+    if (k === 'cut' || k === 'exist_cut') { B.box('wall', w.x0, w.x1, w.y0, w.y1, z + 2.15, top); cutBox(grp, w, z, z + 2.15); continue; }
+    if (k === 'cutw') { B.box('wall', w.x0, w.x1, w.y0, w.y1, z, z + 0.9); B.box('wall', w.x0, w.x1, w.y0, w.y1, z + 1.6, top); cutBox(grp, w, z + 0.9, z + 1.6); continue; }
+    B.box(k === 'new' ? 'wallNew' : 'wall', w.x0, w.x1, w.y0, w.y1, z, top);
+  }
+  // okná
+  for (const w of F.wins) {
+    const h = w.o === 'h';
+    const a = w.a, b = w.b, c0 = w.c0, c1 = w.c1, cm = (c0 + c1) / 2;
+    const bx = (z0, z1, mat, d0 = c0, d1 = c1) => h ? B.box(mat, a, b, d0, d1, z0, z1) : B.box(mat, d0, d1, a, b, z0, z1);
+    const bxp = (p0, p1, z0, z1, mat, d0, d1) => h ? B.box(mat, p0, p1, d0, d1, z0, z1) : B.box(mat, d0, d1, p0, p1, z0, z1);
+    let g0 = 0.9, g1 = 2.3;
+    if (w.t === 'door') { g0 = 0.02; g1 = 2.3; }
+    if (w.t === 'glass') { g0 = 0.05; g1 = 2.42; }
+    bx(z, z + g0, 'wall'); bx(z + g1, top, 'wall');
+    bx(z + g0, z + g1, 'glass', cm - 0.015, cm + 0.015);
+    bx(z + g0 - 0.04, z + g0, 'sill', c0 - 0.06, c1 + 0.06);
+    // rám a priečle
+    const fw = 0.06;
+    bxp(a, a + fw, z + g0, z + g1, 'frame', cm - 0.04, cm + 0.04); bxp(b - fw, b, z + g0, z + g1, 'frame', cm - 0.04, cm + 0.04);
+    bx(z + g1 - fw, z + g1, 'frame', cm - 0.04, cm + 0.04); bx(z + g0, z + g0 + fw, 'frame', cm - 0.04, cm + 0.04);
+    const n = Math.max(1, Math.round((b - a) / 1.4));
+    for (let i = 1; i < n; i++) { const p = a + (b - a) * i / n; bxp(p - 0.03, p + 0.03, z + g0, z + g1, 'frame', cm - 0.04, cm + 0.04); }
+  }
+  for (const c of F.cols) B.box('wall', c.x - c.s / 2, c.x + c.s / 2, c.y - c.s / 2, c.y + c.s / 2, z, top);
+  for (const p of F.parts) B.box('part', p.x0, p.x1, p.y0, p.y1, z, z + CEIL);
+  // nadpražia dverí v priečkach
+  for (const d of F.doors) { if (d.o === 'H') B.box('part', d.a, d.b, d.c - 0.06, d.c + 0.06, z + 2.1, z + CEIL); else B.box('part', d.c - 0.06, d.c + 0.06, d.a, d.b, z + 2.1, z + CEIL); }
+  // zariadenie
+  for (const it of F.furn) furnish(B, it, z);
+  // schodisko 2 ramená
+  if (fl < 3) {
+    const n = 8, rise = H / (2 * n);
+    for (let i = 0; i < n; i++) {
+      const yA = 19.55 - i * 0.29; B.box('slab', 30.9, 32.05, yA - 0.29, yA, z + i * rise, z + (i + 1) * rise);
+      const yB = 16.25 + i * 0.29; B.box('slab', 32.15, 33.3, yB, yB + 0.29, z + H / 2 + i * rise, z + H / 2 + (i + 1) * rise);
+    }
+    B.box('slab', 30.9, 33.3, 15.9, 16.25, z + H / 2 - 0.15, z + H / 2);
+    B.box('metal', 32.05, 32.15, 16.25, 19.55, z, z + H);
+  }
+  if (fl === 1) B.box('lift', 27.8, 30.55, 21.5, 23.15, z + 0.05, z + 2.25);
+  B.flush();
+  grp.traverse(o => { if (o.userData.mat === 'wallNew') newWallMeshes.push(o); });
+}
+function cutBox(grp, w, z0, z1) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w.x1 - w.x0 + 0.04, z1 - z0, w.y1 - w.y0 + 0.04), M.cut);
+  m.position.set((w.x0 + w.x1) / 2, (z0 + z1) / 2, (w.y0 + w.y1) / 2); m.visible = false; grp.add(m); cutMeshes.push(m);
+}
+function furnish(B, it, z) {
+  const { x0, x1, y0, y1, h, t } = it; const b = (m, zz0, zz1, dx0 = 0, dx1 = 0, dy0 = 0, dy1 = 0) => B.box(m, x0 + dx0, x1 - dx1, y0 + dy0, y1 - dy1, z + zz0, z + zz1);
+  switch (t) {
+    case 'bed': b('woodL', 0.03, 0.32); b('white', 0.32, 0.5, 0.03, 0.03, 0.03, 0.03); break;
+    case 'night': b('woodL', 0.03, 0.55); break;
+    case 'table': b('woodL', 0.70, 0.75); b('metal', 0.03, 0.70, 0.3, 0.3, 0.3, 0.3); break;
+    case 'chair': b('fabric', 0.03, 0.46); break;
+    case 'wardrobe': b('white', 0.03, 2.0); break;
+    case 'shower': b('white', 0.03, 0.06); break;
+    case 'wc': b('white', 0.03, 0.45, 0.05, 0.05, 0.05, 0.05); break;
+    case 'kitchen': b('kitchen', 0.03, 0.9); break;
+    case 'sofa': b('fabric2', 0.03, 0.45); break;
+    case 'stage': b('wood', 0.03, 0.3); break;
+    case 'shelf': b('wood', 0.03, 2.0); break;
+    case 'mat': b('blue', 0.03, 0.05); break;
+    case 'barre': b('steel', 0.03, 1.0, 0.1, 0.1); break;
+    case 'machine': b('metal', 0.03, 1.2); break;
+    case 'couch': b('white', 0.03, 0.7); break;
+    case 'bars': b('steel', 0.03, 1.0, 0, 0, 0.3, 0.3); break;
+    case 'plant': b('soil', 0.03, 0.4); b('plant', 0.4, 1.1, -0.1, -0.1, -0.1, -0.1); break;
+    case 'bench': b('wood', 0.03, 0.45); break;
+    case 'desk': b('woodL', 0.03, 0.75); break;
+    default: b('white', 0.03, h);
+  }
+}
+function buildRoof() {
+  const grp = new THREE.Group(); grp.name = 'roof'; scene.add(grp); floorGroups.roof = grp; const B = new Batch(grp);
+  const z = 8.34;
+  const R = [[0.2, 57.8, 3, 12.78], [24.1, 33.75, 12.78, 23.4], [17.95, 39.75, 22.9, 40.65]];
+  for (const r of R) B.box('slab', r[0], r[1], r[2], r[3], z - 0.3, z - 0.05);
+  for (const r of R) B.box('roof', r[0] + 0.2, r[1] - 0.2, r[2] + 0.2, r[3] - 0.2, z - 0.05, z + 0.05);
+  const par = (x0, x1, y0, y1) => B.box('wall', x0, x1, y0, y1, z - 0.3, z + 0.55);
+  // atiky
+  par(0.2, 57.8, 3, 3.25); par(0.2, 24.1, 12.55, 12.78); par(33.75, 57.8, 12.55, 12.78); par(0.2, 0.45, 3, 12.78); par(57.55, 57.8, 3, 12.78);
+  par(24.1, 24.35, 12.78, 22.9); par(33.5, 33.75, 12.78, 22.9);
+  par(17.95, 24.1, 22.9, 23.15); par(33.75, 39.75, 22.9, 23.15); par(17.95, 18.2, 22.9, 40.65); par(39.5, 39.75, 22.9, 40.65); par(17.95, 39.75, 40.4, 40.65);
+  // strojovňa výťahu a výstup na strechu
+  B.box('wall', 27.4, 30.75, 21.1, 23.4, z, z + 1.45); B.box('roof', 27.3, 30.85, 21.0, 23.5, z + 1.45, z + 1.55);
+  B.box('wall', 30.75, 33.5, 15.6, 19.9, z, z + 2.3); B.box('roof', 30.65, 33.6, 15.5, 20.0, z + 2.3, z + 2.4);
+  B.flush();
+}
+
+// ---------------------------------------------------------------- okolie
+const siteGroup = new THREE.Group(); scene.add(siteGroup);
+const featLabels = [];
+function plane(mat, x0, x1, y0, y1, z0, z1 = z0, axis = 'y') {
+  // rovina od y0 po y1; z0 pri y0, z1 pri y1 (svah v smere sever-juh)
+  const w = x1 - x0, dy = y1 - y0, dz = z1 - z0, L = Math.hypot(dy, dz);
+  const g = new THREE.PlaneGeometry(w, L); g.rotateX(-Math.PI / 2); g.rotateX(-Math.atan2(dz, dy) * 1);
+  const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2); m.receiveShadow = true; siteGroup.add(m); return m;
+}
+function slopeX(mat, x0, x1, y0, y1, z0, z1) { // svah v smere X (z0 pri x0)
+  const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz), w = y1 - y0;
+  const g = new THREE.PlaneGeometry(L, w); g.rotateX(-Math.PI / 2); g.rotateZ(Math.atan2(dz, dx));
+  const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2); m.receiveShadow = true; siteGroup.add(m);
+}
+const SB = new Batch(siteGroup);
+let _seed = 7; const rr = () => (_seed = (_seed * 16807) % 2147483647) / 2147483647;
+function lumpy(geo, base, jit, smooth = false) {
+  const p = geo.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(base), cy = geo.boundingBox ? 0 : 0;
+  geo.computeBoundingBox(); const h0 = geo.boundingBox.min.y, h1 = geo.boundingBox.max.y;
+  const tmp = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (Math.sin(x * 3.1 + z * 2.3) * Math.cos(y * 2.7 + x)) * jit;
+    p.setXYZ(i, x * k, y * (0.96 + 0.08 * k), z * k);
+    const f = (y - h0) / Math.max(h1 - h0, 1e-3), l = 0.55 + 0.5 * f + (rr() - 0.5) * 0.12;
+    tmp.copy(c).multiplyScalar(l); col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (smooth) { const nn = new Float32Array(n * 3), cx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2, cz = (geo.boundingBox.min.z + geo.boundingBox.max.z) / 2, cyy = (h0 + h1) / 2; for (let i = 0; i < n; i++) { const v = new THREE.Vector3(p.getX(i) - cx, (p.getY(i) - cyy) * 1.2, p.getZ(i) - cz).normalize(); nn.set([v.x, v.y, v.z], i * 3); } geo.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); } else geo.computeVertexNormals();
+  return geo;
+}
+M.foliage = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: 0.95, envMapIntensity: 0.18 });
+function tree(x, y, z, s = 1, kind = 0) {
+  const trunkH = 2.4 * s;
+  SB.geo('wood', new THREE.CylinderGeometry(0.13 * s, 0.22 * s, trunkH, 7).translate(x, z + trunkH / 2, y));
+  if (kind === 1) { // smrek – tri poschodia
+    for (let i = 0; i < 3; i++) {
+      const r = (2.1 - i * 0.55) * s, h = (3.4 - i * 0.5) * s;
+      const g = new THREE.ConeGeometry(r, h, 9, 2); g.translate(0, h / 2, 0); lumpy(g, '#2a5233', 0.1); g.translate(x, z + trunkH * 0.7 + i * 1.9 * s, y);
+      SB.geo('foliage', g);
+    }
+  } else {
+    const base = kind === 2 ? '#6f9238' : '#3f7a34';
+    for (let i = 0; i < 4; i++) {
+      const r = (i === 0 ? 2.2 : 1.35 + rr() * 0.5) * s, g = new THREE.IcosahedronGeometry(r, 2); g.scale(1, 0.85, 1);
+      lumpy(g, base, 0.16, true);
+      const a = rr() * 6.28, d = i === 0 ? 0 : 1.2 * s;
+      g.translate(x + Math.cos(a) * d, z + trunkH + 1.5 * s + (i === 0 ? 0 : rr() * 1.4 * s), y + Math.sin(a) * d);
+      SB.geo('foliage', g);
+    }
+  }
+}
+const carCols = ['#d9d9d6', '#3c4044', '#8a9096', '#6d1f1f', '#244a6b', '#efefea', '#5b5f4e'];
+carCols.forEach((c, i) => M['car' + i] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.6, envMapIntensity: 1.0 }));
+M.tyre = new THREE.MeshStandardMaterial({ color: '#1c1c1c', roughness: 0.9 });
+function car(cx, cy, rot, i, zb = 0) {
+  const k = 'car' + (i % carCols.length); SB.dz = zb;
+  const place = g => { g.rotateY(rot); g.translate(cx, 0, cy); return g; };
+  const body = new THREE.BoxGeometry(1.8, 0.62, 4.3); body.translate(0, 0.62, 0);
+  const cab = new THREE.BoxGeometry(1.6, 0.55, 2.2); cab.translate(0, 1.18, -0.25);
+  SB.geo(k, place(body)); SB.geo(k, place(cab));
+  const gl = new THREE.BoxGeometry(1.62, 0.4, 2.0); gl.translate(0, 1.2, -0.25); SB.geo('glass', place(gl));
+  for (const sx of [-0.9, 0.9]) for (const sz of [-1.4, 1.4]) {
+    const w = new THREE.CylinderGeometry(0.33, 0.33, 0.22, 10); w.rotateZ(Math.PI / 2); w.translate(sx, 0.33, sz); SB.geo('tyre', place(w));
+  }
+  SB.dz = 0;
+}
+function buildSite() {
+  const s = DATA.site;
+  // vyrovnaná plošina ±0 (polovica južnej záhrady) a dvory
+  plane(texMat(TX.grass, 30, 22), -45, 105, -24, 33, 0);
+  // svah a gabiónové terasy
+  plane(texMat(TX.grass, 30, 3), -45, 105, -31, -24, -2.6, 0);
+  plane(texMat(TX.meadow, 30, 12), -45, 105, -70, -31, -5.2, -2.6);
+  SB.box('gabion', -14, 55, -24.6, -24.0, -0.9, 0.45); SB.box('gabion', 64, 72, -24.6, -24.0, -0.9, 0.45);
+  SB.box('gabion', -14, 72, -27.0, -26.4, -1.9, -0.7);
+  // horný trávnik +2,78 (východný, severný aj západný) – trávnik začína na hrane dvorov (y 21,35)
+  const nz = s.north_lawn.z, pz = s.plateau_n.z, yL = s.north_lawn.y0, yT = s.north_lawn.y1;
+  const G = (x0, x1, y0, y1, z0, z1) => plane(texMat(TX.grass, (x1 - x0) / 5, (y1 - y0) / 5), x0, x1, y0, y1, z0, z1);
+  G(-45, -14, 14, yT, nz); G(-45, -14, 0, 14, 0, nz);
+  G(-14, 17.4, yL, yT, nz); G(40.3, 68.8, yL, yT, nz); G(73.4, 105, yL, yT, nz);
+  G(17.4, 40.3, 40.65, yT, nz); G(17.4, 23.9, yL, 22.9, nz); G(33.9, 40.3, yL, 22.9, nz);
+  G(-45, 105, yT, 100, pz);
+  SB.box('earth', 17.4, 21.0, 22.9, 40.65, -0.2, nz - 0.02); SB.box('earth', 39.75, 40.3, 22.9, 40.65, -0.2, nz - 0.02);
+  SB.box('slab', -14.3, -14.0, 12.8, yL, 0, nz);
+  // opora hornej plošiny mimo zapusteného parkoviska
+  SB.box('slab', -45, -14.3, yT - 0.3, yT, nz, pz); SB.box('slab', 59.3, 105, yT - 0.3, yT, nz, pz);
+  // oporné múry dvorov s kobkami (2 × 14 kobiek pre sklady obyvateľov a prevádzky)
+  const slabM = SB;
+  SB.box('slab', -14.3, 24.1, yL - 0.3, yL, 0, nz + 0.25); SB.box('slab', 33.75, 74, yL - 0.3, yL, 0, nz + 0.25);
+  for (const [kx0, kx1, kn] of s.kobky) {
+    const w = (kx1 - kx0) / kn;
+    for (let i = 0; i < kn; i++) { const cx = kx0 + (i + 0.5) * w; SB.box('steel', cx - 0.5, cx + 0.5, yL - 0.4, yL - 0.3, 0, 2.1); SB.box('metal', cx - 0.5, cx + 0.5, yL - 0.42, yL - 0.4, 2.1, 2.16); }
+  }
+  // servisná rampa do západného dvora (sanitka, zásobovanie, pračovňa)
+  { const R = s.ramp; plane(texMat(TX.asphalt, 1, 8), R.x0, R.x1, R.y0, R.y1, 0.02, R.z1);
+    const L = Math.hypot(R.y1 - R.y0, R.z1);
+    SB.geo('slab', new THREE.BoxGeometry(0.25, 3.0, L).translate(R.x0 - 0.125, 1.5, (R.y0 + R.y1) / 2).rotateX(0));
+  }
+  featLabels.push({ name: 'Servisná rampa do západného dvora (sklon ≈ 10 %)', x: (s.ramp.x0 + s.ramp.x1) / 2, y: 40, z: 3.4 });
+  // hlavná cesta (pôvodná trasa), príjazd, predzáhradka a zásobovací dvor
+  const asphM = texMat(TX.asphalt, 1, 1); asphM.side = THREE.DoubleSide;
+  const ribbon = (pl, w, z) => {
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i < pl.length; i++) {
+      const a = pl[Math.max(0, i - 1)], b = pl[Math.min(pl.length - 1, i + 1)];
+      let dx = b[0] - a[0], dy = b[1] - a[1]; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      for (const sg of [-1, 1]) { const X = pl[i][0] - dy * sg * w / 2, Y = pl[i][1] + dx * sg * w / 2; pos.push(X, z, Y); uv.push(X / 4, Y / 4); }
+      if (i) { const k = (i - 1) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, asphM); m.receiveShadow = true; siteGroup.add(m);
+  };
+  ribbon(s.road, 5.2, nz + 0.08);
+  const D0 = s.drive, F0 = s.forecourt, A0 = s.apron;
+  plane(texMat(TX.asphalt, 2, 1), D0.x0, D0.x1, D0.y0, D0.y1, nz + 0.07);
+  plane(texMat(TX.paving, (F0.x1 - F0.x0) / 2.5, (F0.y1 - F0.y0) / 2.5), F0.x0, F0.x1, F0.y0, F0.y1, nz + 0.06);
+  plane(texMat(TX.paving, (A0.x1 - A0.x0) / 2.5, (A0.y1 - A0.y0) / 2.5), A0.x0, A0.x1, A0.y0, A0.y1, nz + 0.06);
+  { const SD = s.service_drive; plane(texMat(TX.asphalt, 1, 2), SD.x0, SD.x1, SD.y0, SD.y1, nz + 0.07); }
+  for (const [wx0, wx1, wy0, wy1] of s.walk) plane(texMat(TX.paving, (wx1 - wx0) / 2.5, (wy1 - wy0) / 2.5), wx0, wx1, wy0, wy1, nz + 0.06);
+  // chodník od predzáhradky k skladu mimo budovy (hospodárska budova na východe)
+  plane(texMat(TX.paving, 12, 1), -14, 17.4, 38.2, 39.6, nz + 0.05); plane(texMat(TX.paving, 12, 1), -14, 17.4, 38.2, 39.6, nz + 0.05);
+  // sklad mimo budovy – pôvodná hospodárska budova s valenou strechou
+  { const S = s.sklad, base = nz, H = 3.0, W = S.W, L = S.L; const grp = new THREE.Group();
+    const wl = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), M.wall); wl.position.y = base + H / 2; wl.castShadow = wl.receiveShadow = true; grp.add(wl);
+    const rg = new THREE.CylinderGeometry(W * 0.62, W * 0.62, L + 0.6, 32, 1, true, -Math.PI * 0.36, Math.PI * 0.72); rg.rotateX(Math.PI / 2);
+    const rm = M.roof.clone(); rm.side = THREE.DoubleSide; const rf = new THREE.Mesh(rg, rm); rf.rotation.set(0, 0, Math.PI / 2); rf.rotation.set(Math.PI / 2 * 0, 0, 0);
+    rf.position.y = base + H - W * 0.62 * Math.cos(Math.PI * 0.36) + 0.05; rf.rotation.y = 0; rf.castShadow = true; grp.add(rf);
+    const dr = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.06), M.steel); dr.position.set(0, base + 1.2, L / 2 + 0.02); grp.add(dr);
+    grp.position.set(S.cx, 0, S.cy); grp.rotation.y = -0.29; siteGroup.add(grp);
+    featLabels.push({ name: 'Sklad mimo budovy – pôvodná hospodárska budova (zásoby, sezónne veci, záhradná technika)', x: S.cx, y: S.cy, z: 4.5 });
+  }
+  // les okolo
+  const rnd = (a => () => (a = (a * 9301 + 49297) % 233280) / 233280)(7);
+  for (let i = 0; i < 480; i++) {
+    let x = -45 + rnd() * 150, y = -70 + rnd() * 160;
+    const inSite = x > -36 && x < 100 && y > -36 && y < 66;
+    if (inSite) continue;
+    const zz = y > 36 ? nz : (y < -31 ? -2.6 - (Math.min(-31, y) + 31) / -39 * 2.6 : (y < -24 ? -(y + 24) / -7 * -2.6 * -1 : 0));
+    tree(x, y, y > 62.6 ? pz : (y > 21.35 ? nz : (y < -31 ? -2.6 + (y + 31) / 39 * 2.6 : 0)), 1.1 + rnd() * 0.9, rnd() < 0.35 ? 1 : (rnd() < 0.5 ? 2 : 0));
+  }
+  // dvory (±0,00)
+  const asph = (x0, x1, y0, y1) => plane(texMat(TX.asphalt, (x1 - x0) / 4, (y1 - y0) / 4), x0, x1, y0, y1, 0.03);
+  asph(-14, 24.1, 12.9, yL); asph(33.75, 72, 12.9, yL);
+  // parkovanie podľa pôvodného projektu: 22 miest zapustených pod zelenou strechou pozdĺž cesty + 8 v zákrute
+  let ci = 0;
+  { const P = DATA.parking.sunken, per = P.per, z0 = P.z, [g0, g1] = P.gap;
+    plane(texMat(TX.asphalt, 18, 2), P.x0, P.x1, P.y0, P.y1, z0);
+    for (const [a, b] of P.stalls) SB.box('line', a - 0.05, a + 0.05, P.y0 + 0.4, P.y1 - 0.2, z0, z0 + 0.02);
+    SB.box('slab', P.x0 - 0.3, P.x1 + 0.3, P.y1, P.y1 + 0.35, nz, 6.0);                 // zadná oporná stena
+    for (const xe of [P.x0 - 0.3, P.x1, g0 - 0.3, g1]) SB.box('slab', xe, xe + 0.3, P.y0, P.y1 + 0.35, nz, 6.0);   // bočné steny a okolo schodiska
+    for (const [a, b] of [[P.x0, g0], [g1, P.x1]]) {
+      SB.box('slab', a - 0.3, b + 0.3, P.y0 - 0.1, P.y1 + 0.35, 5.7, 6.0);
+      SB.box('plant', a - 0.3, b + 0.3, P.y0 - 0.1, P.y1 + 0.35, 6.0, 6.18);
+      for (let c = a + per * 2; c < b - 0.5; c += per * 2) SB.box('slab', c - 0.15, c + 0.15, P.y0 + 0.15, P.y0 + 0.45, z0, 5.7);
+    }
+    // schody z cesty na hornú plošinu cez medzeru v streche
+    for (let i = 0; i < 18; i++) { const yy = P.y0 + i * 0.3; SB.box('slab', g0 + 0.3, g1 - 0.0, yy, yy + 0.3, nz, z0 + (i + 1) * (pz - z0) / 18); }
+    P.stalls.forEach(([a, b], i) => { if ((i * 7 + 2) % 3 !== 0) car((a + b) / 2, (P.y0 + P.y1) / 2 + 0.2, 0, ci++, z0); });
+    featLabels.push({ name: 'Zapustené parkovanie 22 miest pod zelenou strechou (pôvodný projekt)', x: 10, y: P.y0 + 2.6, z: 6.8 });
+    const B = DATA.parking.bend, [bx, by] = B.c, r0 = B.r0, r1 = B.r1, rad = Math.PI / 180;
+    const pt = (r, a) => [bx + r * Math.cos(a * rad), by + r * Math.sin(a * rad)];
+    // asfalt zákruty
+    { const pos = [], idx = [];
+      for (let i = 0; i <= B.n; i++) { for (const r of [r0, r1]) { const [X, Y] = pt(r, B.a0 + i * B.da); pos.push(X, B.z + 0.03, Y); } if (i) { const k = (i - 1) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, asphM); m.receiveShadow = true; siteGroup.add(m); }
+    const seg = (mat, p0, p1, t, z0, z1) => { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); const g = new THREE.BoxGeometry(L, z1 - z0, t); g.translate(L / 2, (z1 - z0) / 2, 0); g.rotateY(-Math.atan2(p1[1] - p0[1], p1[0] - p0[0])); g.translate(p0[0], z0, p0[1]); SB.geo(mat, g); };
+    for (let i = 0; i < B.n; i++) {
+      const a0 = B.a0 + i * B.da, a1 = a0 + B.da, am = (a0 + a1) / 2;
+      seg('line', pt(r0, a0), pt(r1, a0), 0.1, B.z + 0.05, B.z + 0.07);
+      seg('slab', pt(14.8, a0), pt(14.8, a1), 0.35, nz, 6.0);                            // zadná stena oblúka
+      seg('slab', pt(12.0, a0), pt(12.0, a1 + 1.2), 6.0, 5.7, 6.0);                      // strecha oblúka
+      seg('plant', pt(12.0, a0), pt(12.0, a1 + 1.2), 6.0, 6.0, 6.18);
+      if (i % 2 === 0) { const [cx, cy] = pt(9.3, a0); SB.box('slab', cx - 0.15, cx + 0.15, cy - 0.15, cy + 0.15, B.z, 5.7); }
+      if ((i * 5 + 1) % 3 !== 0) { const [mx, my] = pt(12.0, am); car(mx, my, Math.PI / 2 - am * rad + Math.PI / 2, ci++, B.z); }
+    }
+    featLabels.push({ name: 'Parkovanie v zákrute cesty – 8 miest (pôvodný projekt)', x: pt(12, 150)[0], y: pt(12, 150)[1], z: 6.6 });
+    const Z = DATA.parking.ztp, zw = (Z.x1 - Z.x0) / Z.n;
+    plane(texMat(TX.asphalt, 2, 1), Z.x0, Z.x1, Z.y0, Z.y1, nz + 0.06);
+    for (let i = 0; i <= Z.n; i++) SB.box('line', Z.x0 + i * zw - 0.05, Z.x0 + i * zw + 0.05, Z.y0, Z.y1, nz + 0.07, nz + 0.085);
+    for (let i = 0; i < Z.n; i++) { SB.box('blue', Z.x0 + i * zw + 0.5, Z.x0 + (i + 1) * zw - 0.5, Z.y0 + 1.5, Z.y1 - 1.5, nz + 0.07, nz + 0.09); if (i === 0) car(Z.x0 + (i + 0.5) * zw, (Z.y0 + Z.y1) / 2, 0, ci++, nz + 0.06); }
+    featLabels.push({ name: '2 × parkovacie miesto ZŤP pri vstupe', x: (Z.x0 + Z.x1) / 2, y: (Z.y0 + Z.y1) / 2, z: 2.2 + nz });
+  }
+  // chodníky a terasy
+  const pave = (x0, x1, y0, y1, z = 0.04) => plane(texMat(TX.paving, (x1 - x0) / 2.5, (y1 - y0) / 2.5), x0, x1, y0, y1, z);
+  pave(-6.9, 64.9, -21.4, -19.6); pave(-6.9, 64.9, -4.6, -3.0); pave(-6.9, -5.1, -21.4, -3.0); pave(63.1, 64.9, -21.4, -3.0);
+  pave(28.1, 29.9, -19.6, -3.0); pave(-1.5, 24.3, -3.2, 0.0, 0.05);
+  // ploty okolo záhrady (bezpečnosť obyvateľov)
+  for (let x = -14; x <= 72; x += 2.5) SB.box('metal', x - 0.04, x + 0.04, -24.05, -23.95, 0, 1.4);
+  SB.box('metal', -14, 72, -24.05, -23.95, 1.3, 1.36); SB.box('metal', -14, 72, -24.05, -23.95, 0.1, 0.16);
+  for (let y = -24; y <= -1; y += 2.5) { SB.box('metal', -14.05, -13.95, y - 0.04, y + 0.04, 0, 1.4); SB.box('metal', 71.95, 72.05, y - 0.04, y + 0.04, 0, 1.4); }
+  SB.box('metal', -14.05, -13.95, -24, -1, 1.3, 1.36); SB.box('metal', 71.95, 72.05, -24, 3, 1.3, 1.36);
+  // lavičky a lampy pozdĺž okruhu
+  for (let x = -2; x < 62; x += 9) { bench(x, -18.9, 0); lamp(x + 4.5, -19.0); }
+  for (let x = 2; x < 62; x += 12) { bench(x, -5.3, Math.PI); }
+  for (let y = -17; y < -5; y += 6) { lamp(-6.0, y); lamp(64.0, y); }
+  // stromy v záhrade
+  [[-9, -12], [-9, 0], [12, -15], [44, -2.0], [61, -12], [68, -4], [35, -21.8], [18, -21.8], [4, -12], [54, -9]].forEach(([x, y], i) => tree(x, y, 0, 0.9, i % 3 === 0 ? 2 : 0));
+  [[-22, 34], [-6, 31], [8, 30], [48, 30], [76, 32], [-4, 46], [74, 45], [12, 47], [46, 47]].forEach(([x, y]) => tree(x, y, nz, 1.0, 0));
+  [[16, 36], [44, 36], [62, 40], [84, 44], [-30, 24]].forEach(([x, y]) => tree(x, y, nz, 1.1, 1));
+  for (const f of DATA.features) feature(f);
+  SB.flush();
+}
+function bench(x, y, rot) { const g1 = new THREE.BoxGeometry(1.8, 0.08, 0.5).translate(0, 0.45, 0), g2 = new THREE.BoxGeometry(1.8, 0.45, 0.08).translate(0, 0.72, 0.22); for (const g of [g1, g2]) { g.rotateY(rot); g.translate(x, 0, y); SB.geo('wood', g); } SB.box('metal', x - 0.8, x - 0.7, y - 0.2, y + 0.2, 0, 0.45); SB.box('metal', x + 0.7, x + 0.8, y - 0.2, y + 0.2, 0, 0.45); }
+function lamp(x, y, z = 0) { SB.box('metal', x - 0.06, x + 0.06, y - 0.06, y + 0.06, z, z + 3.6); SB.box('white', x - 0.18, x + 0.18, y - 0.18, y + 0.18, z + 3.6, z + 3.8); }
+function feature(f) {
+  const [t, name, x0, x1, y0, y1] = f; const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; let z = 0, lz = 1.5;
+  const zb = (['canopy', 'bikes', 'waste', 'loading'].includes(t) && y0 > 21.35) ? DATA.site.north_lawn.z : 0; SB.dz = zb;
+  const pave = (z0 = 0.05) => plane(texMat(TX.paving, (x1 - x0) / 2.5, (y1 - y0) / 2.5), x0, x1, y0, y1, z0);
+  switch (t) {
+    case 'terrace': pave(0.06); if (name.includes('sály') || name.includes('ergodielne')) { for (let x = x0 + 2; x < x1 - 1; x += 3.6) { SB.box('woodL', x - 0.45, x + 0.45, y0 + 1.0, y0 + 1.9, 0.72, 0.76); SB.box('metal', x - 0.03, x + 0.03, y0 + 1.42, y0 + 1.48, 0, 0.72); SB.geo('white', new THREE.ConeGeometry(1.4, 0.5, 8).translate(x, 2.5, y0 + 1.45)); SB.box('metal', x - 0.03, x + 0.03, y0 + 1.42, y0 + 1.48, 0.76, 2.4); } } lz = 0.8; break;
+    case 'pergola': pave(); for (const [px, py] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [cx, y0], [cx, y1]]) SB.box('wood', px - 0.1, px + 0.1, py - 0.1, py + 0.1, 0, 2.7); for (let x = x0; x <= x1; x += 0.5) SB.box('woodL', x - 0.04, x + 0.04, y0 - 0.3, y1 + 0.3, 2.7, 2.9); SB.box('wood', x0 - 0.3, x1 + 0.3, y0 - 0.1, y0 + 0.1, 2.55, 2.7); SB.box('wood', x0 - 0.3, x1 + 0.3, y1 - 0.1, y1 + 0.1, 2.55, 2.7); SB.box('woodL', cx - 1.2, cx + 1.2, cy - 0.5, cy + 0.5, 0.72, 0.76); bench(cx, cy - 1.1, 0); bench(cx, cy + 1.1, Math.PI); lz = 3.2; break;
+    case 'fitness': plane(texMat(TX.sand, 3, 2), x0, x1, y0, y1, 0.04); for (let i = 0; i < 6; i++) { const px = x0 + 1.2 + i * (x1 - x0 - 2.4) / 5; SB.box('steel', px - 0.06, px + 0.06, cy - 0.06, cy + 0.06, 0, 1.6); SB.box('yellow', px - 0.5, px + 0.5, cy - 0.3, cy + 0.3, 0.5, 0.62); SB.box('steel', px - 0.6, px + 0.6, cy - 0.04, cy + 0.04, 1.5, 1.58); } lz = 2; break;
+    case 'boccia': plane(texMat(TX.sand, 6, 2), x0, x1, y0, y1, 0.06); SB.box('wood', x0, x1, y0 - 0.12, y0, 0, 0.25); SB.box('wood', x0, x1, y1, y1 + 0.12, 0, 0.25); SB.box('wood', x0 - 0.12, x0, y0, y1, 0, 0.25); SB.box('wood', x1, x1 + 0.12, y0, y1, 0, 0.25); bench(cx - 4, y1 + 1.2, Math.PI); bench(cx + 4, y1 + 1.2, Math.PI); lz = 1; break;
+    case 'beds': for (let i = 0; i < 4; i++) { const bx0 = x0 + i * 3.6; SB.box('wood', bx0, bx0 + 2.8, y0, y0 + 1.2, 0, 0.72); SB.box('soil', bx0 + 0.08, bx0 + 2.72, y0 + 0.08, y0 + 1.12, 0.72, 0.75); for (let j = 0; j < 4; j++) SB.box(j % 2 ? 'plant' : 'leaf2', bx0 + 0.2 + j * 0.65, bx0 + 0.6 + j * 0.65, y0 + 0.3, y0 + 0.9, 0.75, 1.05); SB.box('wood', bx0, bx0 + 2.8, y0 + 2.0, y0 + 3.0, 0, 0.72); SB.box('soil', bx0 + 0.08, bx0 + 2.72, y0 + 2.08, y0 + 2.92, 0.72, 0.75); } lz = 1.4; break;
+    case 'sensory': for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const bx = x0 + 0.5 + i * 3, by = y0 + 0.5 + j * 3; SB.box('soil', bx, bx + 2.4, by, by + 2.2, 0, 0.12); SB.box(['plant', 'leaf2', 'red'][(i + j) % 3], bx + 0.2, bx + 2.2, by + 0.2, by + 2.0, 0.12, 0.45); } lz = 1; break;
+    case 'fountain': SB.geo('wall', new THREE.CylinderGeometry(1.25, 1.35, 0.5, 24).translate(cx, 0.25, cy)); SB.geo('water', new THREE.CylinderGeometry(1.1, 1.1, 0.04, 24).translate(cx, 0.46, cy)); SB.geo('steel', new THREE.CylinderGeometry(0.08, 0.08, 1.0, 8).translate(cx, 0.7, cy)); lz = 1.3; break;
+    case 'ramp': { // rampa 1:20 + schody
+      for (let i = 0; i < 4; i++) { const yy = y1 - i * 1.75; SB.box('slab', x0, x0 + 2.0, yy - 1.75, yy, -2.6, -i * 0.65); }
+      for (let i = 0; i < 14; i++) SB.box('slab', x0 + 3.0, x1, y1 - (i + 1) * 0.5, y1 - i * 0.5, -2.6, -i * 0.186);
+      SB.box('metal', x0 + 2.4, x0 + 2.5, y0, y1, -2.0, 1.0); lz = 1.2; z = 0; break;
+    }
+    case 'canopy': for (const [px, py] of [[x1 - 0.2, y0 + 0.2], [x1 - 0.2, y1 - 0.2]]) SB.box('steel', px - 0.1, px + 0.1, py - 0.1, py + 0.1, 0, 3.3); SB.box('frame', x0, x1, y0, y1, 3.3, 3.55); SB.box('blue', x0 + 1.3, x1 - 0.6, y0 + 0.8, y1 - 0.8, 0.05, 0.065); lz = 4; break;
+    case 'bikes': SB.box('steel', x0, x0 + 0.1, y0, y0 + 0.1, 0, 2.4); SB.box('steel', x1 - 0.1, x1, y0, y0 + 0.1, 0, 2.4); SB.box('steel', x0, x0 + 0.1, y1 - 0.1, y1, 0, 2.2); SB.box('steel', x1 - 0.1, x1, y1 - 0.1, y1, 0, 2.2); SB.box('glass', x0, x1, y0, y1, 2.2, 2.35); for (let x = x0 + 0.5; x < x1 - 0.3; x += 0.7) SB.box('metal', x - 0.03, x + 0.03, y0 + 0.4, y1 - 0.4, 0.2, 1.0); lz = 3; break;
+    case 'waste': SB.box('wood', x0, x1, y1 - 0.1, y1, 0, 1.8); SB.box('wood', x0, x0 + 0.1, y0, y1, 0, 1.8); SB.box('wood', x1 - 0.1, x1, y0, y1, 0, 1.8); SB.box('roof', x0 - 0.2, x1 + 0.2, y0 - 0.2, y1 + 0.2, 2.2, 2.3); for (let i = 0; i < 3; i++) SB.box(['plant', 'blue', 'yellow'][i], x0 + 0.4 + i * 1.3, x0 + 1.5 + i * 1.3, y0 + 0.8, y1 - 0.6, 0, 1.25); for (const px of [x0, x1]) SB.box('steel', px - 0.05, px + 0.05, y0 - 0.05, y0 + 0.05, 0, 2.2); lz = 3; break;
+    case 'loading': for (let x = x0; x <= x1; x += 1.0) SB.box('yellow', x, x + 0.5, y1 - 0.1, y1, 0.03, 0.05); SB.box('yellow', x0, x0 + 0.1, y0, y1, 0.03, 0.05); SB.box('yellow', x1 - 0.1, x1, y0, y1, 0.03, 0.05); lz = 1; break;
+    case 'shed': { SB.box('woodL', x0, x1, y0, y1, 0, 2.6); const g = new THREE.CylinderGeometry(0.01, (y1 - y0) / 2 + 0.3, 1.2, 4, 1, false, Math.PI / 4); g.scale((x1 - x0 + 0.6) / ((y1 - y0) + 0.6) * 1.41, 1, 1.41); g.translate(cx, 3.2, cy); SB.geo('roof', g); lz = 4; break; }
+    case 'escape': { // oceľové únikové schodisko s podestami na 2. a 3. NP
+      for (const [px, py] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) SB.box('steel', px - 0.06, px + 0.06, py - 0.06, py + 0.06, 0, 6.6);
+      for (const zz of [2.78, 5.56]) { SB.box('steel', x0, x1, y0, y1, zz - 0.08, zz); SB.box('steel', x0, x1, y0, y0 + 0.04, zz, zz + 1.1); SB.box('steel', x0, x1, y1 - 0.04, y1, zz, zz + 1.1); }
+      const xo = x0 < 0 ? x0 : x1 - 1.2;
+      for (let fl = 0; fl < 2; fl++) for (let i = 0; i < 16; i++) { const zz = fl * 2.78 + (i + 1) * 0.174; const yy = fl % 2 === 0 ? y0 + i * 0.21 : y1 - (i + 1) * 0.21; SB.box('steel', xo, xo + 1.2, yy, yy + 0.21, zz - 0.04, zz); }
+      lz = 7; break;
+    }
+    case 'pergola_n': z = 2.78; plane(texMat(TX.paving, 3, 2), x0, x1, y0, y1, z + 0.04); for (const [px, py] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) SB.box('wood', px - 0.1, px + 0.1, py - 0.1, py + 0.1, z, z + 2.7); for (let x = x0; x <= x1; x += 0.5) SB.box('woodL', x - 0.04, x + 0.04, y0 - 0.3, y1 + 0.3, z + 2.7, z + 2.9); bench(cx - 1.5, cy, 0); bench(cx + 1.5, cy, Math.PI); lz = z + 3.2; break;
+  }
+  SB.dz = 0; featLabels.push({ name, x: cx, y: cy, z: lz + zb });
+}
+
+// ---------------------------------------------------------------- stavba
+linAll();
+try {
+  buildFloor(1); buildFloor(2); buildFloor(3); buildRoof(); buildSite();
+} catch (e) { err('Model sa nepodarilo zostaviť: ' + e.message); console.error(e); }
+
+// ---------------------------------------------------------------- panel
+const F = DATA.floors;
+const allRooms = [1, 2, 3].flatMap(f => F[f].rooms.map(r => Object.assign({ fl: f }, r)));
+const beds = allRooms.reduce((s, r) => s + r.b, 0);
+const resRooms = allRooms.filter(r => r.c === 'izba');
+const single = resRooms.filter(r => r.b === 1).length, dbl = resRooms.filter(r => r.b === 2).length;
+const sum = (pred) => allRooms.filter(pred).reduce((s, r) => s + r.a, 0);
+const common = sum(r => ['spol', 'jed'].includes(r.c));
+const LEADS = {
+  0: 'Severné krídlo je na úrovni cesty. Vstup návštev (vlastný, so zádverím a miestnosťou pre návštevy), hlavný vstup s recepciou a kuchyňa so servisným vjazdom sú oddelené; jedáleň je vzadu pri výťahu. Sklady sú vonku, parkovanie je ako v pôvodnom projekte (22 + 8 miest).',
+  1: 'Cvičebňa, posilňovňa, rehabilitácia a ambulancia v bývalej bazénovej hale, klubovňa a spoločenská sála v západnej časti, šatne personálu na západnom konci. Pivnica pod severným krídlom je technická (kotolňa, práčovňa, dielňa).',
+  2: '18 lôžok v 11 izbách, sesterňa, denná miestnosť. Severné krídlo na úrovni cesty: vstup návštev s malou návštevnou miestnosťou, hlavný vstup s recepciou, kancelárie, spoločenská miestnosť, kuchyňa s príjmom tovaru a jedáleň (40 miest) pri výťahu.',
+  3: 'Podlažie rozšírené na celý pôdorys 2. NP – bývalé terasy sú zastavané izbami. 29 lôžok v 19 izbách, sesterňa a denná miestnosť.',
+};
+function kpis() {
+  const k = document.getElementById('kpis');
+  let a;
+  if (S.floor === 0) a = [[beds, 'lôžok'], [resRooms.length, `izieb (${single} × 1-l., ${dbl} × 2-l.)`], [Math.round(common), 'm² spoločenských priestorov a jedálne']];
+  else {
+    const L = F[S.floor].rooms, b = L.reduce((s, r) => s + r.b, 0), n = L.filter(r => r.c === 'izba').length, ar = L.reduce((s, r) => s + r.a, 0);
+    a = S.floor === 1 ? [[Math.round(sum(r => r.fl === 1 && r.c === 'spol')), 'm² spoločenských priestorov'], [Math.round(sum(r => r.fl === 1 && r.c === 'cvic')), 'm² cvičenia a rehabilitácie'], [Math.round(sum(r => r.fl === 1 && r.id.startsWith('0.') && r.c !== 'kom')), 'm² technickej pivnice']]
+      : [[b, 'lôžok'], [n, 'izieb'], [Math.round(ar), 'm² čistej plochy']];
+  }
+  k.innerHTML = a.map(([v, t]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+}
+function legend() {
+  const rows = S.floor === 0 ? allRooms : F[S.floor].rooms.map(r => Object.assign({ fl: S.floor }, r));
+  const ag = {}; rows.forEach(r => ag[r.c] = (ag[r.c] || 0) + r.a);
+  const order = Object.keys(CAT).filter(k => ag[k]);
+  let h = order.map(k => `<div><i style="background:${CAT[k][1]}"></i>${esc(CAT[k][0])}</div><em>${ag[k].toFixed(1).replace('.', ',')} m²</em>`).join('');
+  if (S.changes) h += `<div><i style="background:#c9653f"></i>Nové obvodové steny (3. NP, šachta výťahu)</div><em></em><div><i style="background:#d0021b;opacity:.6"></i>Nové otvory v nosných stenách – statik</div><em>${cutMeshes.length} ks</em>`;
+  document.getElementById('leg').innerHTML = h;
+}
+function list() {
+  const ul = document.getElementById('list');
+  if (S.floor === 0) {
+    document.getElementById('hList').textContent = 'Vonkajšie úpravy a zariadenia';
+    ul.innerHTML = featLabels.map((f, i) => `<li data-ft="${i}"><span class="id">${i + 1}</span><span>${esc(f.name)}</span><span class="a"></span></li>`).join('') +
+      `<li><span class="id">P</span><span>Parkovanie: 28 miest + 2 vyhradené pre ZŤP</span><span class="a"></span></li>`;
+    return;
+  }
+  document.getElementById('hList').textContent = 'Miestnosti';
+  const L = F[S.floor].rooms.filter(r => !(r.c === 'kom' && r.n === 'Chodba'));
+  ul.innerHTML = L.map(r => `<li data-id="${esc(r.id)}" class="${S.sel === r.id ? 'sel' : ''}"><span class="id">${esc(r.id)}</span><span><span class="swatch" style="background:${CAT[r.c][1]}"></span>${esc(SHORT[r.n] || r.n)}${r.b ? ' · ' + '●'.repeat(r.b) : ''}</span><span class="a">${r.a.toFixed(1).replace('.', ',')} m²</span></li>`).join('');
+}
+function panel() {
+  document.getElementById('sTitle').textContent = S.floor === 0 ? 'Senior centrum pre 47 obyvateľov' : ['', '1. NP a pivnica', '2. NP', '3. NP bez teras'][S.floor];
+  document.getElementById('sLead').textContent = LEADS[S.floor];
+  document.getElementById('note').textContent = 'Koncept nad pôdorysmi z roku 2018 (mierka overená cez schodisko). Steny zobrazené ako nosné sú obvodové múry, piliere, steny jadra a severného krídla a stĺpy; ostatné priečky sú nové. Plochy sú čisté plochy z modelu – overiť zameraním. Otvory v nosných stenách, nadstavbu 3. NP a šachtu lôžkového výťahu musí posúdiť statik; prevádzku hygienik a požiarny technik.';
+  kpis(); legend(); list();
+}
+
+// ---------------------------------------------------------------- popisy
+const labelsEl = document.getElementById('labels');
+let labelNodes = [];
+function makeLabels() {
+  labelsEl.innerHTML = ''; labelNodes = [];
+  if (!S.labels) return;
+  if (S.floor === 0) {
+    featLabels.forEach((f, i) => { const d = document.createElement('div'); d.className = 'lb ft'; d.textContent = String(i + 1); d.title = f.name; d.addEventListener('click', () => { const li = document.querySelector(`#list li[data-ft="${i}"]`); li && li.click(); }); labelsEl.appendChild(d); labelNodes.push({ el: d, p: new THREE.Vector3(f.x, f.z, f.y) }); });
+    return;
+  }
+  for (const L of labelDefs[S.floor]) {
+    const r = L.r; const d = document.createElement('div'); d.className = 'lb' + (S.sel === r.id ? ' sel' : '');
+    const nm = SHORT[r.n] || r.n;
+    d.innerHTML = r.c === 'izba' ? `<b>${esc(r.id)}</b> ${'●'.repeat(r.b)}` : `<i style="background:${CAT[r.c][1]}"></i>${esc(nm.length > 22 ? nm.slice(0, 20) + '…' : nm)}`;
+    d.title = `${r.id} ${r.n} – ${r.a} m²`;
+    d.addEventListener('click', () => select(r.id));
+    labelsEl.appendChild(d); labelNodes.push({ el: d, p: new THREE.Vector3(L.x, L.z, L.y) });
+  }
+}
+const tmp = new THREE.Vector3();
+function placeLabels() {
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  for (const n of labelNodes) {
+    tmp.copy(n.p).project(camera);
+    if (tmp.z > 1 || tmp.x < -1.1 || tmp.x > 1.1 || tmp.y < -1.1 || tmp.y > 1.1) { n.el.style.display = 'none'; continue; }
+    n.el.style.display = ''; n.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; n.el.style.top = ((1 - tmp.y) / 2 * h) + 'px';
+  }
+}
+
+// ---------------------------------------------------------------- stav zobrazenia
+function applyMaterials() {
+  for (const m of roomMeshes) {
+    const r = m.userData.room;
+    if (S.sel === r.id && !m.userData.bath) m.material = selMat;
+    else if (S.colors) m.material = m.userData.bath ? floorMat.hyg : floorMat[r.c];
+    else m.material = m.userData.bath ? realMat.hyg : (realMat[r.c] || realMat.def);
+  }
+  M.wallNew.color.set(S.changes ? '#c9653f' : '#efede7').convertSRGBToLinear();
+  cutMeshes.forEach(m => m.visible = S.changes);
+}
+function applyFloor() {
+  const f = S.floor;
+  for (const k of [1, 2, 3]) floorGroups[k].visible = f === 0 || k <= f;
+  floorGroups.roof.visible = f === 0;
+  siteGroup.visible = S.site;
+  document.querySelectorAll('#floors button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.f === f)));
+  S.sel = null; document.getElementById('info').style.display = 'none';
+  applyMaterials(); makeLabels(); panel();
+}
+let fly = null;
+window.__cam = camera; window.__ctl = controls;
+window.__flyTo = (p, t) => flyTo(new THREE.Vector3(...p), new THREE.Vector3(...t), 400);
+function flyTo(pos, tgt, ms = 900) { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, s: performance.now(), ms }; }
+function viewFor(f, top) {
+  const z = f === 0 ? 2 : DATA.floors[f].z;
+  if (top) return [new THREE.Vector3(CX, z + (f === 0 ? 150 : 78), CZ + 0.01), new THREE.Vector3(CX, z, CZ)];
+  if (f === 0) return [new THREE.Vector3(CX - 62, 52, CZ - 70), new THREE.Vector3(CX, 2, CZ - 2)];
+  return [new THREE.Vector3(CX - 22, z + 78, CZ - 46), new THREE.Vector3(CX + 2, z, CZ + 4)];
+}
+document.getElementById('floors').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; S.floor = +b.dataset.f; applyFloor(); const [p, t] = viewFor(S.floor, S.top); flyTo(p, t);
+});
+const chip = (id, key, after) => document.getElementById(id).addEventListener('click', e => { S[key] = !S[key]; e.currentTarget.setAttribute('aria-pressed', String(S[key])); after && after(); });
+chip('cColors', 'colors', applyMaterials);
+chip('cChanges', 'changes', () => { applyMaterials(); legend(); });
+chip('cLabels', 'labels', makeLabels);
+chip('cSite', 'site', () => siteGroup.visible = S.site);
+chip('cTop', 'top', () => { const [p, t] = viewFor(S.floor, S.top); flyTo(p, t); });
+function select(id) {
+  if (S.floor === 0) return;
+  S.sel = S.sel === id ? null : id;
+  const r = F[S.floor].rooms.find(x => x.id === id);
+  const info = document.getElementById('info');
+  if (S.sel && r) {
+    info.style.display = 'block';
+    info.innerHTML = `<b>${esc(r.id)} · ${esc(r.n)}</b><br>${r.a.toFixed(1).replace('.', ',')} m²${r.b ? ' · ' + r.b + (r.b === 1 ? ' lôžko' : ' lôžka') + ' · vlastná bezbariérová kúpeľňa' : ''}<br><span style="color:var(--ink2)">${esc(CAT[r.c][0])}</span>`;
+    const [x0, x1, y0, y1] = r.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, z = DATA.floors[S.floor].z;
+    flyTo(new THREE.Vector3(cx - 9, z + 17, cy - 14), new THREE.Vector3(cx, z, cy), 700);
+  } else info.style.display = 'none';
+  applyMaterials(); makeLabels(); list();
+}
+document.getElementById('list').addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (li.dataset.id) select(li.dataset.id);
+  else if (li.dataset.ft) { const f = featLabels[+li.dataset.ft]; document.querySelectorAll('#list li').forEach(x => x.classList.toggle('sel', x === li)); const info = document.getElementById('info'); info.style.display = 'block'; info.innerHTML = `<b>${esc(+li.dataset.ft + 1)} · ${esc(f.name)}</b>`; flyTo(new THREE.Vector3(f.x - 14, f.z + 16, f.y - 20), new THREE.Vector3(f.x, f.z - 1, f.y), 800); }
+});
+const ray = new THREE.Raycaster(), mv = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5 || S.floor === 0) return;
+  const rc = renderer.domElement.getBoundingClientRect(); mv.set((e.clientX - rc.left) / rc.width * 2 - 1, -(e.clientY - rc.top) / rc.height * 2 + 1);
+  ray.setFromCamera(mv, camera);
+  const hits = ray.intersectObjects(roomMeshes.filter(m => m.userData.fl === S.floor));
+  if (hits.length) select(hits[0].object.userData.room.id);
+});
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+const cmpg = document.getElementById('cmpg'), cmpN = document.getElementById('cmpN');
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (fly) { let k = Math.min(1, (t - fly.s) / fly.ms); k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (k >= 1) fly = null; }
+  controls.update(); renderer.render(scene, camera); placeLabels();
+  // kompas: smer severu (+z) na obrazovke
+  const p0 = controls.target.clone().project(camera), p1 = controls.target.clone().add(new THREE.Vector3(0, 0, 10)).project(camera);
+  const ang = Math.atan2(p1.x - p0.x, p1.y - p0.y) * 180 / Math.PI;
+  cmpg.setAttribute('transform', `rotate(${ang.toFixed(1)})`);
+  const rad = ang * Math.PI / 180; cmpN.setAttribute('x', (Math.sin(rad) * 15).toFixed(1)); cmpN.setAttribute('y', (-Math.cos(rad) * 15 + 3).toFixed(1));
+}
+applyFloor();
+requestAnimationFrame(loop);
+window.__ready = true;
+}
+</script>
+</body>
+</html>
