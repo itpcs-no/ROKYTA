@@ -18,7 +18,7 @@ export const slabThickness=.23;
 // 3.NP of the long wing, extended over both end terraces to the full length of
 // the floor below (end walls straight over the 2.NP end walls) and 0.5 m to the
 // south (model -z); the plan data are stretched to match.
-export const upperFloor={x0:-28.85,x1:28.85,z0:-21.37,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:5.17,xPos:5.12,z:.5}};
+export const upperFloor={x0:-27.85,x1:27.85,z0:-21.37,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:4.17,xPos:4.12,z:.5}};
 export const footprints=[
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
