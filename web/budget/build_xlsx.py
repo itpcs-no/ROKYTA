@@ -5,7 +5,11 @@ from openpyxl.comments import Comment
 
 A=json.load(open('/home/claude/rokyta/dist/assets/apartments.json'))
 units=[a for a in A['apartments'] if a['kind']=='apartment']
+for a in units:
+    if a['floor']==2: a['area']=round(a['area']*1.03,1)
 units.append({'code':'N.01','floor':2,'type':'3-izbový','area':70.0,'plan':True})
+units.append({'code':'3.09','floor':2,'type':'2-izbový','area':42.0,'plan':True})
+units.append({'code':'3.10','floor':2,'type':'2-izbový','area':42.0,'plan':True})
 
 F='Arial'
 H=Font(name=F,bold=True,color='FFFFFF'); HF=PatternFill('solid',fgColor='2D5A42')
@@ -34,9 +38,11 @@ P=sheet('Predpoklady','Predpoklady – apartmány Rokyta (Pezinok)','Žlté bunk
 hdr(P,4,['Predpoklad','Hodnota','Zdroj / zdôvodnenie'])
 pre=[
  ('kupa','Kúpna cena nehnuteľnosti (€)',2100000,EUR,'Zadanie používateľa: cena objektu 2,1 mil. €. Predpoklad: predaj budovy staršej ako 5 rokov je od DPH oslobodený (overiť).'),
+ ('zlava2','Ďalšie zníženie všetkých nákladov prerábky (nad rámec prvej zľavy)',0.09,PCT,'Zadanie 2. 12. 2026: znížiť v rozpočte všetky náklady o 9 %. Kúpna cena a právne služby sa nemenia; počíta sa po prvej zľave.'),
  ('zlava','Zľava na vstupné náklady prerábky (všetky položky okrem kúpy)',0.18,PCT,'Zadanie: znížiť vstupnú cenu prerábky o 18 % na všetky položky. Kúpna cena a právne služby sa nemenia.'),
  ('pravne','Právne služby, kataster, due diligence (% z kúpnej ceny)',0.01,PCT,'[E] odhad.'),
- ('hpp','Hrubá podlahová plocha existujúcej budovy HPP (m²)',3250,M2,'Súčet pôdorysov 1.–3. NP z modelu (rovnaká hodnota ako v rozpočte Senior centra).'),
+ ('hpp','Hrubá podlahová plocha budovy HPP vrátane rozšíreného 3. NP (m²)',3350,M2,'Pôvodných 3 250 m² + ~100 m² rozšírenia 3. NP (po 4,1 m na oboch koncoch, +0,5 m na severe).'),
+ ('roz3','Rozšírenie 3. NP – hrubá plocha (m²)',100,M2,'Dĺžka 3. NP 47,4 → 55,7 m (ústup 1 m s balkónom na oboch koncoch), hĺbka 9,3 m.'),
  ('nadst','Nadstavba nad garážou – hrubá plocha (m²)',84,M2,'Pôvodná garáž 10,75 × 7,85 m (súradnice z pôvodného projektu); nový apartmán N.01, v 3D modeli zatiaľ nie je.'),
  ('cena','Základná predajná cena bytu (€/m² s DPH)',4000,EUR,'Novostavby 2-izb. ~50 m² v Pezinku sa v 11/2026 ponúkajú za 4 139–4 480 €/m² (nehnutelnosti.sk). Prestavba staršej budovy a väčšie byty → zvolená nižšia základná cena.'),
  ('park','Predajná garáž (€ bez DPH)',9000,EUR,'Referencia: parkovacie státie v projekte Zelené Nivy, Pezinok, 11/2026, 9 000 € (nehnutelnosti.sk). Cena garáže nie je overená – upraviť podľa ponuky.'),
@@ -118,7 +124,7 @@ def items(name,title,sub,rows,src_col=True):
         ws.cell(i,1,g).font=N; ws.cell(i,2,it).font=N; ws.cell(i,3,u).font=N
         x=ws.cell(i,4,q); setf(x,LINK if isinstance(q,str) else IN,'#,##0.0' if not isinstance(q,str) else '#,##0.0',None if isinstance(q,str) else Y)
         y=ws.cell(i,5,p); setf(y,IN,EUR,Y)
-        ws.cell(i,6,'=D%d*E%d*(1-%s)'%(i,i,PR['zlava'])).number_format=EUR
+        ws.cell(i,6,'=D%d*E%d*(1-%s)*(1-%s)'%(i,i,PR['zlava'],PR['zlava2'])).number_format=EUR
         ws.cell(i,7,z).font=N; ws.cell(i,7).alignment=Alignment(wrap_text=True)
     e=4+len(rows); t=e+1
     ws.cell(t,2,'Spolu (bez DPH)').font=B
@@ -143,6 +149,7 @@ stavba=[
  ('Hrubá stavba','Nadstavba 3. NP nad koncovými terasami (nové obvodové steny, strop, strecha)','m²',120,1950,'Rozšírenie apartmánov 3.01 a 3.03 podľa 3D modelu; cena ako v rozpočte Senior centra [E].'),
  ('Hrubá stavba','Nadstavba nad garážou – nový apartmán N.01 (hrubá stavba, obálka, strecha)','m²','=%s'%PR['nadst'],1950,'Zarovnanie s nadstavenou budovou; garáž zostáva.'),
  ('Hrubá stavba','Nové priečky a medzibytové steny s akustikou (Rw ≥ 52 dB)','m²',1500,75,'Medzibytové steny podľa STN 73 0532 [E].'),
+ ('Hrubá stavba','Rozšírenie 3. NP na oboch koncoch – 2 nové byty (hrubá stavba, obálka, strecha)','m²','=%s'%PR['roz3'],1950,'Nadstavba/prístavba na pôvodnej nosnej konštrukcii.'),
  ('Hrubá stavba','Požiarne deliace konštrukcie a úpravy únikových ciest','m² HPP',hppall,12,'Bytový dom – požiarne úseky byt/chodba [E].'),
  ('Hrubá stavba','Vstupné bezpečnostné bytové dvere EI 30, bezpečnostná trieda 3','ks',nb,1150,'[E]'),
  ('Hrubá stavba','Interiérové dvere so zárubňou a kovaním','ks',130,420,'≈ 5 dverí na byt [E].'),
@@ -226,8 +233,8 @@ cat=[
  ('Doprava, montáž, upratanie',0,'pct','10 % zo súčtu nábytku [E].'),
 ]
 t_ = BY['rng_type']; bd=BY['rng_bed']; bt=BY['rng_bath']
-qty={'n':'=%s'%BY['count'],'master':'=COUNTIF(%s,">0")'%bd,'kids':'=SUMPRODUCT((%s>1)*(%s-1))'%(bd,bd),
-     'beds_or1':'=SUMPRODUCT((%s>0)*%s)+COUNTIF(%s,0)'%(bd,bd,bd),'beds':'=SUM(%s)'%bd,'rooms':'=SUM(%s)+3*%s'%(bd,BY['count']),'baths':'=SUM(%s)'%bt}
+qty={'n':'=%s'%BY['count'],'master':'=COUNTIF(%s,">0")'%bd,'kids':'=SUMIF(%s,">1")-COUNTIF(%s,">1")'%(bd,bd),
+     'beds_or1':'=SUMIF(%s,">0")+COUNTIF(%s,0)'%(bd,bd),'beds':'=SUM(%s)'%bd,'rooms':'=SUM(%s)+3*%s'%(bd,BY['count']),'baths':'=SUM(%s)'%bt}
 for i,(it,p,k,z) in enumerate(cat,5):
     V.cell(i,1,it).font=N
     if k=='pct':
@@ -237,7 +244,7 @@ for i,(it,p,k,z) in enumerate(cat,5):
         x=V.cell(i,2,p); setf(x,IN,EUR,Y)
         V.cell(i,4,qty[k]).font=LINK
         V.cell(i,3,'=D%d/%s'%(i,BY['count'])).number_format='0.0'
-        V.cell(i,5,'=B%d*D%d*(1-%s)'%(i,i,PR['zlava'])).number_format=EUR
+        V.cell(i,5,'=B%d*D%d*(1-%s)*(1-%s)'%(i,i,PR['zlava'],PR['zlava2'])).number_format=EUR
     V.cell(i,6,z).font=N
 e=4+len(cat); t=e+1
 V.cell(t,1,'Spolu (bez DPH)').font=B; x=V.cell(t,5,'=SUM(E5:E%d)'%e); setf(x,B,EUR)
@@ -259,7 +266,7 @@ rows=[
  ('Projekt a inžiniering','=(B6+B7+B8)*%s'%PR['proj'],'',''),
  ('Stavebný dozor a BOZP','=(B6+B7+B8)*%s'%PR['dozor'],'',''),
  ('Rezerva','=(B6+B7+B8)*%s'%PR['rez'],'',''),
- ('Posudky, poplatky, kolaudácia','=%s*(1-%s)'%(PR['posudky'],PR['zlava']),'',''),
+ ('Posudky, poplatky, kolaudácia','=%s*(1-%s)*(1-%s)'%(PR['posudky'],PR['zlava'],PR['zlava2']),'',''),
  ('Štandardný nábytok a vybavenie bytov','=%s*%s'%(V_TOT,PR['nabytok']),'',''),
  ('Marketing a predaj','=B26*%s'%PR['mkt'],'',''),
  ('Investícia bez financovania','=SUM(B4:B14)','','t'),
