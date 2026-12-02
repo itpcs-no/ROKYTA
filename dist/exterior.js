@@ -70,6 +70,13 @@ export function buildExterior(){
  // Attached caretaker dwelling keeps the coordinated roof and main-wing junction.
  const gz=(garage.doorZ0+garage.doorZ1)/2;
  cap('garage',garage.x0,garage.x1,garage.z0,garage.z1,levels[2]);
+ // Nadstavba N.01: second storey over the former garage, aligned with the raised wing (floor levels[2], roof levels[3]).
+ {const y=levels[2],h=levels[3]-levels[2],gx0=garage.x0,gx1=garage.x1,gz0=garage.z0,gz1=garage.z1;
+  facade('x',gz1,gx0,gx1,y,h,[[-11.7,2.0,.2,2.1],[-8.4,2.6,.2,2.1],[-4.6,1.6,.2,2.1]],white);
+  facade('x',gz0,gx0,gx1,y,h,[],white);
+  facade('z',gx0,gz0,gz1,y,h,[[18.1,1.6,.2,2.1],[21.6,2.2,.2,2.1]],white);
+  facade('z',gx1,gz0,gz1,y,h,[[17.8,1.3,.2,2.1],[21.0,2.8,.2,2.1]],stone);
+  cap('garage-nadstavba',gx0-.1,gx1+.1,gz0-.1,gz1+.1,levels[3]);}
  const rampMesh=gradedSolid(ramp,(x,z)=>rampHeight(x),paving,'Priamy príjazd k domu správcu');root.add(rampMesh);
  const drive=gradedSolid(access,accessHeight,paving,'Plynulé napojenie príjazdu na cestu');root.add(drive);
  // Lower drive, two planted terraces, storage rooms beneath the old grass roof.
