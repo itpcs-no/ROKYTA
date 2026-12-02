@@ -1,20 +1,7 @@
-<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dom seniorov – 3D model na areáli Rokyta</title>
-<style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif;color:#183542;background:#e9efe9}
-.app{display:grid;grid-template-columns:1fr 380px;height:100%}
-iframe{border:0;width:100%;height:100%;display:block}
-aside{overflow:auto;padding:22px 24px;background:#faf8f3;border-left:1px solid #d8d3c6}
-h1{font-size:1.5rem;margin:0 0 6px}h2{font-size:1rem;margin:20px 0 6px}p,li{font-size:.9rem;line-height:1.5}ul{padding-left:18px;margin:6px 0}
-.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.k div{background:#fff;border:1px solid #e4dfd2;border-radius:10px;padding:10px}.k b{font-size:1.4rem;display:block}.k span{font-size:.75rem;color:#5a6b63}
-a.btn{display:inline-block;margin:6px 8px 0 0;padding:9px 14px;border-radius:9px;background:#283f38;color:#fff;text-decoration:none;font-size:.88rem}a.btn.o{background:#fff;color:#283f38;border:1px solid #283f38}
-.rk-proj{position:fixed;top:14px;left:14px;z-index:60;font:600 14px system-ui}.rk-proj summary{list-style:none;cursor:pointer;background:#fffffff0;border-radius:12px;padding:11px 16px;box-shadow:0 6px 30px #23362930}.rk-proj summary::-webkit-details-marker{display:none}.rk-proj summary::after{content:" ▾"}
-.rk-proj>div{margin-top:8px;background:#fffffff7;border-radius:12px;padding:8px;box-shadow:0 12px 40px #1635452a;min-width:240px}.rk-proj a{display:block;padding:9px 12px;color:#183542;text-decoration:none;font-weight:500;border-radius:8px}.rk-proj a:hover{background:#e8efe9}
-@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:62% 38%}aside{border-left:0;border-top:1px solid #d8d3c6}}</style></head><body>
-<details class="rk-proj"><summary>Projekty</summary><div><a href="../">Úvod<small></small></a><a href="../apartmany/">Apartmány – 3D prehliadka</a><a href="./model.html">Dom seniorov – areál</a><a href="./plan.html">Dom seniorov – dispozícia poschodí</a><a href="../medirok/model.html">MediRok – 3D model</a></div></details>
-<div class="app"><iframe id="v" title="Dom seniorov na areáli Rokyta" src="../apartmany/index.html"></iframe>
-<aside><h1>Dom seniorov na areáli Rokyta</h1>
-<p>Budova stojí na pôvodnom areáli: nič sa nebúra, len nadstavuje, dostavuje a pristavuje. Pôvodná garáž ostáva (bývalá garáž s nadstavbou), cesta vedie až na okraj pozemku k žumpe, bazén je vonku a na všetkých strechách sú solárne panely, 3. NP je po celej dĺžke krídla.</p>
-<div class="k"><div><b>47</b><span>lôžok</span></div><div><b>30</b><span>izieb (13 × 1-lôžk., 17 × 2-lôžk.)</span></div><div><b>425 m²</b><span>spoločných priestorov a jedáleň</span></div></div>
-<h2>Čo vidíte v 3D</h2><ul><li>Exteriér, areál, bazén a wellness, cesta k žumpe, pôvodná garáž s nadstavbou – rovnaký areál ako pri apartmánoch.</li><li>Vnútro v tomto 3D zobrazení zodpovedá stavebnej konštrukcii; <b>dispozíciu pre seniorov</b> (izby, spoločenské priestory, kuchyňa, sklady) nájdete v schéme poschodí.</li></ul>
-<a class="btn" href="./plan.html">Dispozícia poschodí</a><a class="btn o" href="./index.html">Rozpočet a kapacita</a>
-<h2>Technicky</h2><ul><li>Rozpočet v4: prestavba 4,12 mil. €, vonkajšie úpravy 0,39 mil. €, bazén a wellness 0,52 mil. €, fotovoltika 0,14 mil. € (bez DPH, podklady zo zadania).</li><li>Prevádzka cez neziskovú organizáciu.</li></ul></aside></div>
-<script>document.getElementById('v').addEventListener('load',function(){try{var d=this.contentDocument;var s=d.createElement('style');s.textContent='.rk-proj{display:none!important}';d.head.appendChild(s)}catch(e){}})</script></body></html>
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dom seniorov – 3D model</title>
+<style>html,body{margin:0;height:100%;background:#0f1812;overflow:hidden;font-family:system-ui,sans-serif}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+.bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px;flex-wrap:wrap}.bar a,.bar summary{display:inline-block;padding:8px 12px;border-radius:9px;background:rgba(255,255,255,.92);color:#17201b;text-decoration:none;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;list-style:none}.bar .pri{background:#2d5a42;color:#fff}
+details{position:relative}details div{position:absolute;top:38px;left:0;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.3);min-width:230px;padding:6px}details div a{display:block;box-shadow:none;background:none;border-radius:6px}details div a:hover{background:#e8eee5}</style></head><body>
+<iframe src="../apartmany/index.html?v=dss" allow="fullscreen" title="Dom seniorov – 3D model"></iframe>
+<div class="bar"><a class="pri" href="index.html">Otvoriť projekt a popis</a><a href="rozpocet.html">Rozpočet</a><details><summary>Projekty ▾</summary><div><a href="../index.html">Úvod</a><a href="../apartmany/projekt.html">Apartmány</a><a href="../dss/index.html">Dom seniorov</a><a href="../medirok/index.html">Medicentrum MediRok</a></div></details></div>
+<script>addEventListener('hashchange',function(){})</script></body></html>
