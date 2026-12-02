@@ -54,7 +54,15 @@ export function createWalker(look={}){
  }
  // Stand: hip y .98, legs .43+.45+.08 to the sole.
  let phase=0,lastTime=null,blend=0;
- return {root,animate(time,moving){
+ return {root,
+ // Static seated pose: thighs forward, shins down, hands resting in the lap.
+ // seatTop is the height of the seat above the root's origin.
+ sit(seatTop){
+  body.position.y=seatTop+.14;body.rotation.set(0,0,0);head.rotation.set(0,0,0);
+  legs.forEach(l=>{l.hip.rotation.set(Math.PI/2,0,0);l.knee.rotation.set(-Math.PI/2,0,0);l.ankle.rotation.set(0,0,0)});
+  arms.forEach(a=>{a.shoulder.rotation.set(.12,0,a.shoulder.rotation.z);a.elbow.rotation.set(1.05,0,0)});
+ },
+ animate(time,moving){
   const dt=lastTime===null?0:Math.min(.1,Math.max(0,time-lastTime));lastTime=time;
   blend=T.MathUtils.damp(blend,moving?1:0,8,dt);phase+=dt*(5.6*blend+.001);
   const w=blend,sw=Math.sin(phase),cw=Math.cos(phase);

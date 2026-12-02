@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createWalker} from './avatar.js';
 import {exteriorHeight} from './project-geometry.js';
+import {serviceShed} from './site-layout.js';
 
 // Residents and visitors that give the site scale: some stand, some stroll
 // back and forth along the paths. They use the articulated walker figure in
@@ -18,6 +19,31 @@ const PLACES=[
 ];
 export function addPeople(scene){
  const group=new T.Group();group.name='Ľudia v areáli';scene.add(group);
+ // Seated and bathing figures keep their pose (no walk cycle).
+ // Two residents sit on chairs in the front gardens of flats 1.03 and 1.06 (facing the building),
+ // one bathes in the pool, one sits on the bench of the social pavilion.
+ const CHAIR={w:.48,d:.46,h:.45};
+ const SEATED=[
+  {x:8.8,z:-27.13,h:Math.PI,ground:()=>exteriorHeight(8.8,-27.13),chair:true,look:4},
+  {x:.05,z:-27.13,h:Math.PI,ground:()=>exteriorHeight(.05,-27.13),chair:true,look:1},
+  {x:-59.42,z:-25.3,h:-Math.PI/2,ground:()=>serviceShed.base,chair:false,look:5}
+ ];
+ const BATHER={x:-37.4,z:-37,h:Math.PI/2,y:-1.5};
+ const fixed=[];
+ for(const q of SEATED){
+  const w=createWalker(LOOKS[q.look]);group.add(w.root);
+  w.root.position.set(q.x,q.ground(),q.z);w.root.rotation.y=q.h;w.sit(CHAIR.h);
+  if(q.chair){
+   const m=new T.MeshStandardMaterial({color:0x9c7650,roughness:.8});
+   // Chair in the figure's frame: forward is local -z, the backrest is behind the person (+z).
+   const seat=new T.Mesh(new T.BoxGeometry(CHAIR.w,.05,CHAIR.d),m);seat.position.set(0,CHAIR.h-.025,0);
+   const back=new T.Mesh(new T.BoxGeometry(CHAIR.w,.5,.04),m);back.position.set(0,CHAIR.h+.25,.22);
+   seat.castShadow=back.castShadow=true;w.root.add(seat,back);
+   for(const dx of [-.2,.2])for(const dz of [-.2,.2]){const leg=new T.Mesh(new T.BoxGeometry(.035,CHAIR.h,.035),m);leg.position.set(dx,CHAIR.h/2,dz);w.root.add(leg)}
+  }
+  fixed.push(w);
+ }
+ {const w=createWalker(LOOKS[2]);group.add(w.root);w.root.position.set(BATHER.x,BATHER.y,BATHER.z);w.root.rotation.y=BATHER.h;w.animate(0,false);fixed.push(w)}
  const people=PLACES.map((p,i)=>{
   const w=createWalker(LOOKS[i%LOOKS.length]),s=.92+((i*37)%11)/40;w.root.scale.setScalar(s);group.add(w.root);
   if(Array.isArray(p)){const [x,z,h]=p;w.root.position.set(x,exteriorHeight(x,z),z);w.root.rotation.y=h;w.animate(0,false);return {w,walking:false}}
