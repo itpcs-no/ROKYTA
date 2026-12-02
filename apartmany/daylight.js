@@ -4,7 +4,7 @@ import {installStableShadows} from './stable-shadows.js';
 
 export function addDaylight(scene,renderer){
  installStableShadows();
- renderer.toneMapping=T.AgXToneMapping;renderer.toneMappingExposure=1.0;
+ renderer.toneMapping=T.AgXToneMapping;renderer.toneMappingExposure=1.32;
  renderer.shadowMap.type=T.PCFShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  scene.fog=new T.FogExp2(0xcfdbe6,.0009);
@@ -28,9 +28,9 @@ export function addDaylight(scene,renderer){
  let fallbackEnvironment;
  if(renderer.isWebGLRenderer){
   const environmentScene=new T.Scene();const environmentSky=sky.clone();environmentSky.geometry=new T.SphereGeometry(250,32,16);environmentScene.add(environmentSky);
-  const pmrem=new T.PMREMGenerator(renderer);const env=pmrem.fromScene(environmentScene,.04,.1,600);fallbackEnvironment=env;scene.environment=env.texture;scene.environmentIntensity=.68;pmrem.dispose();environmentSky.geometry.dispose();
+  const pmrem=new T.PMREMGenerator(renderer);const env=pmrem.fromScene(environmentScene,.04,.1,600);fallbackEnvironment=env;scene.environment=env.texture;scene.environmentIntensity=.95;pmrem.dispose();environmentSky.geometry.dispose();
  }
- scene.add(new T.HemisphereLight(0xdfeaf6,0x6f7a4a,.22));
+ scene.add(new T.HemisphereLight(0xeaf2fb,0x8a9460,.5));
  const sun=new T.DirectionalLight(0xfff0dc,3.1);sun.position.copy(sunDirection).multiplyScalar(120);sun.target.position.set(0,0,-2);scene.add(sun,sun.target);sun.castShadow=true;
  const shadowSize=innerWidth<800?2048:4096;sun.shadow.mapSize.set(shadowSize,shadowSize);sun.shadow.bias=-.00004;sun.shadow.normalBias=.045;sun.shadow.radius=2.8;
  Object.assign(sun.shadow.camera,{left:-95,right:95,top:90,bottom:-80,near:.5,far:290});sun.shadow.camera.updateProjectionMatrix();
