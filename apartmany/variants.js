@@ -122,12 +122,22 @@ export function buildVariant(v,orig){
   const ex=(z,row,outerZ)=>{ // okná a dvere vonkajšej steny riadka
    let x=X0;const gaps=[];
    for(const r of row){const c=x+r[1]/2;if(r[2]==='vstup'&&outerZ===ZS&&f===0){gaps.push([c-.9,c+.9]);x+=r[1];continue}const tall=r[2]!=='izba'&&r[2]!=='schody'&&r[2]!=='tech'&&r[2]!=='sklad';
+    if(outerZ===ZN&&f===0&&(r[2]==='sklad'||r[2]==='kuchyna'||r[2]==='tech'&&false)&&!ex.svc){ex.svc=1;gaps.push([c-.6,c+.6]);W.doors.push(door('x',ZN,c-.6,1.2,-1));x+=r[1];continue}
     if(r[2]!=='schody'&&r[2]!=='tech'&&r[2]!=='sklad'){const len=Math.min(r[1]-.8,r[2]==='izba'?(r[1]>5?2.4:1.6):3.6);gaps.push([c-len/2,c+len/2]);W.windows.push(win('x',outerZ,c,len,tall?.1:.9,tall?2.1:1.4))}
     x+=r[1]}
    return gaps};
-  const gS=ex(ZS,S,ZS),gN=ex(ZN,N,ZN);
+  ex.svc=0;const gS=ex(ZS,S,ZS);ex.svc=0;const gN=ex(ZN,N,ZN);
   wall(L,'x',ZS,X0,X1,.3,gS.filter(g=>g.length));wall(L,'x',ZN,X0,X1,.3,gN);
-  wall(L,'z',X0,ZS,ZN,.3);wall(L,'z',X1,ZS,ZN,.3);
+  { // bočné steny krídla: okná izieb, okno alebo vchod na konci chodby
+   const zs=(ZS+ZC0)/2,zn=(ZC1+ZN)/2,zc=(ZC0+ZC1)/2;
+   for(const [fx,into] of [[X0,1],[X1,-1]]){
+    const gaps=[[zs-.8,zs+.8],[zn-.8,zn+.8]];
+    W.windows.push(win('z',fx,zs,1.6,.9,1.4),win('z',fx,zn,1.6,.9,1.4));
+    if(f===0){gaps.push([zc-.9,zc+.9]);W.doors.push(door('z',fx,zc-.9,1.8,into))}
+    else{gaps.push([zc-.7,zc+.7]);W.windows.push(win('z',fx,zc,1.4,.9,1.4))}
+    wall(L,'z',fx,ZS,ZN,.3,gaps);
+   }
+  }
   // priečky, dvere do chodby, nábytok
   const rows=[[S,ZS,ZC0,'s'],[N,ZC1,ZN,'n']];
   const corGaps={[ZC0]:[],[ZC1]:[]};
@@ -140,11 +150,11 @@ export function buildVariant(v,orig){
     corGaps[zc].push([dx,dx+dw]);W.doors.push(door('x',zc,dx,dw,side==='s'?-1:1));
     if(kind==='izba'){
      // ensuite kúpeľňa pri chodbe
-     const bz0=side==='s'?zb-2.4:zb,bz1=side==='s'?zb:zb+2.4,xa=x+.075,xb=x+1.95;
-     const wz=side==='s'?zb-2.4:zb+2.4;
-     wall(L,'x',wz,xa,xb,.1,[[xa+.25,xa+1.05]]);wall(L,'z',xb,Math.min(wz,zb),Math.max(wz,zb),.1);
+     const xa=x+.075,xb=x+1.95,cz=side==='s'?zb:za; // kúpeľňa je vždy pri chodbe, vnútri budovy
+     const wz=side==='s'?cz-2.4:cz+2.4,z0=Math.min(wz,cz),z1=Math.max(wz,cz);
+     wall(L,'x',wz,xa,xb,.1,[[xa+.25,xa+1.05]]);wall(L,'z',xb,z0,z1,.1);
      W.doors.push(door('x',wz,xa+.25,.8,side==='s'?-1:1));
-     const z0=Math.min(wz,zb),z1=Math.max(wz,zb);bathroom(R,xa,z0,xb,z1,side);
+     bathroom(R,xa,z0,xb,z1,side);
      const bedZ=side==='s'?[za+.15,za+2.15]:[zb-2.15,zb-.15];
      R.push(F('bed',x+(w>5?1.4:.8)+ (beds===2?0:.4),bedZ[0],x+(w>5?1.4:.8)+(beds===2?0:.4)+(beds===2?1.7:1.0),bedZ[1],side==='s'?'n':'s'));
      if(beds===2)R.push(F('bed',x+3.5,bedZ[0],x+4.5,bedZ[1],side==='s'?'n':'s'));
