@@ -3,7 +3,7 @@ import {surface} from './surface-materials.js';
 import {westCellars as c,levelledLawn as L,cellars} from './parking-layout.js';
 import {leafSkin} from './ez-trees.js';
 
-// Storage cellars 15–30 under the levelled former lower lawn. Two rows of eight
+// Storage cellars 25–40 under the levelled former lower lawn. Two rows of eight
 // units face a 1.8 m corridor; the corridor opens to the cellar courtyard at
 // the same floor level as the existing row (no steps). The top is lawn at the
 // height of the west garden, so the old retaining wall in the garden is gone;
@@ -20,7 +20,7 @@ export function westCellarBarrierAt(x,z,y){
  return walls.some(w=>x>w[0]-.12&&x<w[2]+.12&&z>w[1]-.12&&z<w[3]+.12);
 }
 export function buildWestCellars(){
- const g=new T.Group();g.name='Pivničné kobky 15–30 pod zarovnaným trávnikom';walls.length=0;
+ const g=new T.Group();g.name='Pivničné kobky 25–40 pod zarovnaným trávnikom';walls.length=0;
  const white=surface('plaster'),concrete=surface('concrete'),paving=surface('paving'),lawn=surface('grass');
  const metal=new T.MeshStandardMaterial({color:0x414d50,metalness:.58,roughness:.4}),doorMat=new T.MeshStandardMaterial({color:0x8d969a,metalness:.45,roughness:.45});
  const lamp=new T.MeshStandardMaterial({color:0xffefcc,emissive:0xffdfab,emissiveIntensity:1.2,roughness:.6}),hedge=new T.MeshStandardMaterial({color:0x3f5f31,roughness:.95});
@@ -40,7 +40,7 @@ export function buildWestCellars(){
  // Entrance: double steel door, canopy, sign.
  for(const s of [-1,1])box('Vstupné dvere do kobiek',dc+s*doorHalf/2-.29,F,c.z0+.11,dc+s*doorHalf/2+.29,F+2.12,c.z0+.15,doorMat);
  box('Strieška nad vstupom',dc-1.1,2.25,c.z0-1.1,dc+1.1,2.31,c.z0,metal);
- label('15–30',dc,2.0,c.z0-.01,Math.PI,.6,.3);
+ label('25–40',dc,2.0,c.z0-.01,Math.PI,.6,.3);
  // Corridor walls with one door per unit.
  for(const [side,x] of [[0,c.corridor.x0],[1,c.corridor.x1]]){
   const units=westCellarUnits.filter(u=>u.side===side);let start=inner0;

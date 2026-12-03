@@ -77,23 +77,6 @@ export function buildExterior(){
   facade('z',gx0,gz0,gz1,y,h,[[18.1,1.6,.2,2.1],[21.6,2.2,.2,2.1]],white);
   facade('z',gx1,gz0,gz1,y,h,[[17.8,1.3,.2,2.1],[21.0,2.8,.2,2.1]],stone);
   cap('garage-nadstavba',gx0-.1,gx1+.1,gz0-.1,gz1+.1,levels[3]);
-  // Interior N.01 (2+kk, ~90 m²): living room with kitchen on the east, two bedrooms and a bathroom on the west.
-  const wood=new T.MeshStandardMaterial({color:0xa9825a,roughness:.7}),fab=new T.MeshStandardMaterial({color:0x8a98a3,roughness:.9}),lin=new T.MeshStandardMaterial({color:0xece6da,roughness:.9}),tile=new T.MeshStandardMaterial({color:0xcfd6d9,roughness:.4}),kit=new T.MeshStandardMaterial({color:0x3d4a52,roughness:.55});
-  const f0=y+.02,H=2.6,wallM=white;
-  const part=(x,z,w,d)=>box(root,x,f0+H/2,z,w,H,d,wallM);
-  part(-7.7,16.75,.12,2.5);part(-7.7,21.9,.12,3.8);              // wall living / bedrooms, door gap z 18.0–20.0
-  part(-10.4,19.75,5.4,.12);                                      // wall between bedroom 1 (north) and rest, door gap at x=-7.9
-  part(-11.8,17.3,2.6,.12);part(-10.5,16.5,.12,1.8);              // bathroom corner
-  box(root,-12.4,f0+.02,16.45,1.5,.03,1.9,tile);                  // bathroom floor
-  box(root,-10.9,f0+.28,16.4,.75,.56,1.7,lin);                    // bath
-  box(root,-12.2,f0+.45,19.35,.45,.9,.35,lin);                    // wc
-  box(root,-11.6,f0+.25,22.5,1.8,.5,2.1,lin);box(root,-11.6,f0+.6,22.5,1.9,.2,.1,wood);   // bedroom 1 bed
-  box(root,-11.6,f0+.25,18.4,1.4,.5,1.9,lin);                     // bedroom 2 bed (south)
-  box(root,-9.2,f0+.5,23.4,1.6,1,.5,wood);                        // wardrobe
-  box(root,-4.2,f0+.45,22.9,.9,.9,1.2,kit);box(root,-3.6,f0+.45,21.2,.7,.9,3.0,kit);  // kitchen run
-  box(root,-5.6,f0+.38,19.0,2.4,.04,1.0,wood);box(root,-5.6,f0+.2,19.0,.1,.4,.8,kit);  // dining table
-  box(root,-5.0,f0+.25,17.0,2.2,.5,.9,fab);box(root,-5.0,f0+.55,16.6,2.2,.55,.25,fab); // sofa
-  box(root,-3.5,f0+.6,16.0,.04,.9,.9,kit);                        // TV
   }
  const rampMesh=gradedSolid(ramp,(x,z)=>rampHeight(x),paving,'Priamy príjazd k domu správcu');root.add(rampMesh);
  const drive=gradedSolid(access,accessHeight,paving,'Plynulé napojenie príjazdu na cestu');root.add(drive);
