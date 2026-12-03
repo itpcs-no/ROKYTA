@@ -17,6 +17,35 @@ const PLACES=[
  [-33.6,-36.5,1.9],[-41.2,-29.4,-1.2],[-16.3,-27.6,.4],[18.6,-28.4,-2.6],[-1.4,17.6,-1.57],[-21.5,7.5,2.4],
  {from:[-30,-7.6],to:[24,-7.6],speed:1.15},{from:[-27,4],to:[-18,15],speed:1.0},{from:[0,-47],to:[0,-32],speed:1.25},{from:[-44,-6],to:[-36,-6],speed:.9}
 ];
+
+const LOOKS2=[
+ {jacket:0x3f6f8f,jeans:0x2b3138,hair:0x2a1d14,skin:0xe6bd9f},
+ {jacket:0xe8d9c0,jeans:0x6a7a8c,hair:0x6a4224,skin:0xd9a98a,skirt:0x4a5a6a,longHair:1},
+ {jacket:0xc2573b,jeans:0x33363d,hair:0x161210,skin:0x9a6444},
+ {jacket:0x6d8a5c,jeans:0x3a3228,hair:0xcdbb96,skin:0xf1cfb6,skirt:0x2e3a30,longHair:1},
+ {jacket:0x2c2f36,jeans:0x464b55,hair:0x7f7f7a,skin:0xe3b99b},
+ {jacket:0xf0ece2,jeans:0x2a3f66,hair:0x20160f,skin:0xc78f6e,longHair:1},
+ {jacket:0xb8892f,jeans:0x2a2a2a,hair:0x5b3a1f,skin:0xefc6a8},
+ {jacket:0x7a3b52,jeans:0x2d2d33,hair:0x2b1f18,skin:0xb27a56,skirt:0x2d2530,longHair:1},
+ {jacket:0x33557a,jeans:0x8a8f99,hair:0xe0cfa0,skin:0xf4d3bb},
+ {jacket:0xd5693c,jeans:0x3b4660,hair:0x4a3020,skin:0xe3b394,longHair:1},
+ {jacket:0x46494f,jeans:0x1f2733,hair:0x8e8e8a,skin:0xdfb597,skirt:0x555a62,longHair:1}
+];
+const MORE=[
+ [-24.0,-34.0,2.2,1,.97],[-22.9,-33.3,-.9,0,1.03],[-40.2,-24.5,.6,2,1.02],[8.5,-34.5,3.3,3,.96],
+ [-9.0,-38.0,1.0,4,1.0],[-7.9,-37.2,-2.2,5,.97],[24.5,-35.0,-.4,6,1.04],
+ [22.0,5.5,1.6,7,.98],[23.1,6.4,-1.7,0,1.01],[28.5,12.0,2.9,10,.94],
+ [-24.5,10.5,-.6,2,1.0],[-18.5,8.0,2.0,3,.95],[-46.5,-6.0,.3,5,.99],[33.0,-5.5,-2.0,4,1.0],
+ [-36.0,-16.0,.9,1,.98],[-38.5,-14.5,-2.3,6,1.02],
+ {from:[-45,-4.5],to:[-12,-4.5],speed:.95,look:7,scale:.97},
+ {from:[34,-5],to:[8,-5.5],speed:1.2,look:2,scale:1.03},
+ {from:[-30,20],to:[-16,20],speed:.9,look:10,scale:.94},
+ {from:[33,14],to:[18,10],speed:.85,look:4,scale:.99},
+ {from:[-20,-30.7],to:[30,-30.7],speed:1.05,look:0,scale:1.03,phase:2},
+ {from:[-20.4,-31.9],to:[29.6,-31.9],speed:1.05,look:1,scale:.96,phase:2.1},
+ {from:[-19.2,-31.3],to:[30.8,-31.3],speed:1.05,look:8,scale:.6,phase:2.25},
+ {from:[-21.3,-31.2],to:[28.7,-31.2],speed:1.05,look:9,scale:.7,phase:2.05}
+];
 export function addPeople(scene){
  const group=new T.Group();group.name='Ľudia v areáli';scene.add(group);
  // Seated and bathing figures keep their pose (no walk cycle).
@@ -44,10 +73,18 @@ export function addPeople(scene){
   fixed.push(w);
  }
  {const w=createWalker(LOOKS[2]);group.add(w.root);w.root.position.set(BATHER.x,BATHER.y,BATHER.z);w.root.rotation.y=BATHER.h;w.animate(0,false);fixed.push(w)}
+ const place=(w,p,i)=>{
+  if(Array.isArray(p)){const [x,z,h]=p;w.root.position.set(x,exteriorHeight(x,z),z);w.root.rotation.y=h;w.animate(0,false);return {w,walking:false}}
+  const len=Math.hypot(p.to[0]-p.from[0],p.to[1]-p.from[1]);return {w,walking:true,p,len,phase:p.phase??i*3.7};
+ };
  const people=PLACES.map((p,i)=>{
   const w=createWalker(LOOKS[i%LOOKS.length]),s=.92+((i*37)%11)/40;w.root.scale.setScalar(s);group.add(w.root);
-  if(Array.isArray(p)){const [x,z,h]=p;w.root.position.set(x,exteriorHeight(x,z),z);w.root.rotation.y=h;w.animate(0,false);return {w,walking:false}}
-  const len=Math.hypot(p.to[0]-p.from[0],p.to[1]-p.from[1]);return {w,walking:true,p,len,phase:i*3.7};
+  return place(w,p,i);
+ });
+ MORE.forEach((p,i)=>{
+  const look=Array.isArray(p)?p[3]:p.look,scale=Array.isArray(p)?p[4]:p.scale;
+  const w=createWalker(LOOKS2[look]);w.root.scale.setScalar(scale);group.add(w.root);
+  people.push(place(w,p,i+PLACES.length));
  });
  return {group,update(time){
   for(const o of people){if(!o.walking){o.w.animate(time,false);continue}
