@@ -28,3 +28,6 @@ button,select{border-radius:8px}.active,#startWalk{background:#2b4b3e;border-col
 .aprow i{width:12px;height:12px;border-radius:3px}.aprow em{font-style:normal;font-weight:700;white-space:nowrap}.aprow span:nth-of-type(2){opacity:.7;white-space:nowrap}.aprow.active{outline:2px solid currentColor}
 .apnote{font-size:12px;opacity:.75}
 @media (max-width:760px){.aprow{grid-template-columns:12px 46px 1fr auto}.aprow span:nth-of-type(2){display:none}}
+
+/* Dom seniorov a MediRok: skryté ovládanie, ktoré patrí len apartmánom */
+html[data-v] #wellnessView,html[data-v] #housesView,html[data-v] #apartmentView,html[data-v] #apartmentWalk,html[data-v] #innerWellnessView,html[data-v] #innerWellnessWalk,html[data-v] #cellarView,html[data-v] #cellarWalk,html[data-v] #apTints,html[data-v] label:has(#apTints),html[data-v] details.apartments,html[data-v] #caretakerWalk,html[data-v] #garageView,html[data-v] #courtsView,html[data-v] #courtsWalk,html[data-v] .badge,html[data-v] .mapbox{display:none!important}

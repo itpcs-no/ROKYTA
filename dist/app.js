@@ -8,6 +8,8 @@ import {buildWestCellars,westCellarBarrierAt} from './west-cellars.js';
 import {addGrassShells,updateGrassShells} from './grass-shells.js';
 import {addPeople} from './people.js';
 import {buildInstallations} from './installations.js';
+import {VARIANT} from './project-geometry.js';
+import {buildVariant,garageFlats} from './variants.js';
 import {buildForest} from './forest.js';
 import {applyCaretakerLayout,buildCaretakerInterior,caretaker,caretakerBarrierAt} from './caretaker-house.js';
 import {createDriving} from './driving.js';
@@ -43,7 +45,10 @@ function lockColumns(original,plan){
 }
 async function start(){
 const [furnishingData,data,,apartmentInfo]=await Promise.all([fetch('./assets/furniture-layout.json').then(r=>{if(!r.ok)throw Error('furniture layout');return r.json()}),fetch('./assets/model.json').then(r=>{if(!r.ok)throw Error('model');return r.json()}),prepareCarAssets(),fetch('./assets/apartments.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
-data.forEach((level,i)=>level.base=levels[i]);applyUpperFloorExtension(data,furnishingData);const originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyWineCellar(data);applyCaretakerOffice(data);applyStudio308(data);applyUpperSuites(data);lockColumns(originalPlan,data);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);
+if(VARIANT){const names={dss:['Dom seniorov','1. NP · vstup, návštevy, jedáleň, ošetrovňa','2. NP · izby obyvateľov','3. NP · izby obyvateľov a hosťovská izba'],medirok:['Medicentrum MediRok','1. NP · ambulancie a rehabilitácia','2. NP · lôžková časť','3. NP · lôžková časť']}[VARIANT]||[];if(names.length){const o=$('floor').options;[1,2,3,4].forEach((k,i)=>{if(o[k]&&names[i+1])o[k].textContent=names[i+1]});if(o[4])o[4].textContent='4. NP · technické zázemie, strecha s fotovoltikou';const st=document.querySelector('.brand span:last-child');if(st)st.textContent=names[0]+' · priestorová prehliadka';document.title=names[0]+' – 3D model'}}
+data.forEach((level,i)=>level.base=levels[i]);let originalPlan;
+if(VARIANT){const V=buildVariant(VARIANT,data);data.splice(0,data.length,...V.data);data.forEach((level,i)=>level.base=levels[i]);furnishingData.floors=V.furn.floors;garageFlats(data,furnishingData);originalPlan=JSON.parse(JSON.stringify(data));}
+else{applyUpperFloorExtension(data,furnishingData);garageFlats(data,furnishingData);originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyWineCellar(data);applyCaretakerOffice(data);applyStudio308(data);applyUpperSuites(data);lockColumns(originalPlan,data);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);}
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.setClearColor(0xdce6eb);view.append(renderer.domElement);renderer.outputColorSpace=T.SRGBColorSpace;
 const scene=new T.Scene();const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.35,1600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxDistance=150;controls.minDistance=2;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,3,-3);
 const daylight=addDaylight(scene,renderer);const renderQuality=createRenderQuality(renderer);let atmosphereTime=0;
@@ -52,7 +57,7 @@ $('quality').onchange=()=>{renderQuality.setQuality($('quality').value);const si
 const mat=surface('plaster'),sideMat=mat,slabMat=surface('paving'),glassMat=glassMaterial(),frameMat=new T.MeshStandardMaterial({color:0x30383b,metalness:.72,roughness:.3});
 function box(g,x,y,z,w,h,d,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;g.add(mesh);return mesh}
 const ground=box(scene,0,-.5,0,210,.5,190,new T.MeshStandardMaterial({color:0xbccbc2,roughness:1}));const grid=new T.GridHelper(160,32,0xb1c1be,0xc5d1cc);grid.position.y=-.235;scene.add(grid);
-const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();scene.add(frontGardens);scene.add(buildEntrances());scene.add(buildEastGarden());scene.add(buildWestCellars());const forest=buildForest();scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
+const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();if(!VARIANT){scene.add(frontGardens);scene.add(buildEntrances());}scene.add(buildEastGarden());scene.add(buildWestCellars());const forest=buildForest();scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
 const groups=[],floorMeshes=[],roofMeshes=[],doorPivots=[],extraInteriors=[];
 const doorMat=surface('wood'),jambMat=new T.MeshStandardMaterial({color:0xe1dfd7,roughness:.58}),handleMat=new T.MeshStandardMaterial({color:0x899399,metalness:.9,roughness:.22});
 const entranceDoorMat=new T.MeshStandardMaterial({color:0xc3262e,roughness:.42,emissive:0x5a0a0d,emissiveIntensity:.35});entranceDoorMat.name='Vstupné dvere bytov';
@@ -100,9 +105,9 @@ for(let f=0;f<4;f++){
  }
  if(f===0)for(const slab of floorMeshes[0])subtractTopSurfaces(slab,livingPits.map(p=>rectOutline(p)),true);
  group.add(buildApartmentFurnishings(f,furnishingData.floors[f]));
- if(f===0){group.add(buildPoolApartment());const extra=[buildIndoorWellness(),buildWineCellar()];for(const g of extra){group.add(g);extraInteriors.push(g)}}
- if(f===1){const office=buildCaretakerOffice();group.add(office);extraInteriors.push(office)}
- if(f===2){for(const extra of [buildStudio308(),buildUpperSuites()]){group.add(extra);extraInteriors.push(extra)}}
+ if(f===0&&!VARIANT){group.add(buildPoolApartment());const extra=[buildIndoorWellness(),buildWineCellar()];for(const g of extra){group.add(g);extraInteriors.push(g)}}
+ if(f===1&&!VARIANT){const office=buildCaretakerOffice();group.add(office);extraInteriors.push(office)}
+ if(f===2&&!VARIANT){for(const extra of [buildStudio308(),buildUpperSuites()]){group.add(extra);extraInteriors.push(extra)}}
  const geo=new T.PlaneGeometry(62,52);geo.rotateX(-Math.PI/2);const plan=new T.Mesh(geo,new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.94,depthWrite:false}));plan.position.set(.175,.016,0);plan.visible=false;group.add(plan);group.userData.plan=plan;
 }
 const walker=createWalker();scene.add(walker.root);walker.root.visible=false;const nav=new T.Vector3();let walkingTime=0,jumpOffset=0,jumpVelocity=0;
@@ -160,7 +165,7 @@ const cutawayView=(target,position)=>{selected=0;$('floor').value='0';$('cutaway
 $('innerWellnessView').onclick=()=>cutawayView([-24.2,0,-18.4],[-17.5,17,-4.5]);
 $('innerWellnessWalk').onclick=()=>{selected=0;$('floor').value='0';$('cutaway').checked=false;$('plan').checked=false;walkAt(indoorWellness.entry.x,indoorWellness.entry.z);yaw=-Math.PI/2;pitch=-.2;$('panel').classList.remove('open')};
 $('cellarView').onclick=()=>cutawayView([-7.6,0,19.6],[-1,16,33]);
-const apartmentGuide=buildApartmentGuide(scene,data,$,apartmentInfo,groups);$('apTints').onchange=()=>apartmentGuide.setTints($('apTints').checked);apartmentGuide.setWalk((x,z)=>{walkAt(x,z);$('panel').classList.remove('open')});
+const apartmentGuide=VARIANT?{setTints(){},setWalk(){}}:buildApartmentGuide(scene,data,$,apartmentInfo,groups);$('apTints').onchange=()=>apartmentGuide.setTints($('apTints').checked);apartmentGuide.setWalk((x,z)=>{walkAt(x,z);$('panel').classList.remove('open')});
 $('cellarWalk').onclick=()=>{selected=0;$('floor').value='0';$('cutaway').checked=false;$('plan').checked=false;walkAt(wineCellar.entry.x,wineCellar.entry.z);yaw=Math.PI;pitch=-.15;$('panel').classList.remove('open')};
 const mapped={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;const k=mapped[e.key]||e.key.toLowerCase();if(mode==='walk'&&e.code==='Space'){e.preventDefault();if(!e.repeat&&!driving.active&&jumpOffset===0)jumpVelocity=4.2}if(mode==='walk'&&k==='e'&&!e.repeat){e.preventDefault();useCar()}keys[k]=true;if(mode==='walk'&&['w','a','s','d'].includes(k))e.preventDefault();if(e.key==='Escape')orbitHome()});window.addEventListener('keyup',e=>{keys[mapped[e.key]||e.key.toLowerCase()]=false});window.addEventListener('blur',()=>{keys={};drag=null});document.querySelectorAll('[data-move]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.move]=true};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.move]=false});
 function inside(x,z,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}

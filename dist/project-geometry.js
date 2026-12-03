@@ -26,7 +26,7 @@ export const upperFloor=VARIANT
 export const footprints=[
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
- [[upperFloor.x0,upperFloor.z0,upperFloor.x1,-12.08],[-4.81,-12.2,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
+ [[upperFloor.x0,upperFloor.z0,upperFloor.x1,VARIANT?-10.08:-12.08],[-4.81,VARIANT?-10.65:-12.2,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
  [[-4.82,-9.35,4.89,-.96]]
 ];
 // The eastern flight fills the former gap up to the raised garden at x=15.5.

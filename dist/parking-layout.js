@@ -7,9 +7,9 @@ export const parkingBays=hillsideParking.blocks.flatMap((b,block)=>Array.from({l
  id:hillsideParking.blocks.slice(0,block).reduce((sum,row)=>sum+row.count,0)+i+1,x:b.x0+(i+.5)*(b.x1-b.x0)/b.count,z:37,width:(b.x1-b.x0)/b.count
 })));
 // Storage cellars (kobky) moved 1 m north (model +z) on request.
-export const cellars={x0:-35.5,x1:-10.5,front:-3.7,back:2.4,approachFront:-8.8,floor:.06,ceiling:2.24,roofLevel:2.53,count:8,pitch:3.125,doorWidth:.96,doorHeight:2.02,firstNumber:1};
+export const cellars={x0:-35.5,x1:-10.5,front:-3.7,back:2.4,approachFront:-8.8,floor:.06,ceiling:2.24,roofLevel:2.53,count:14,pitch:25/14,doorWidth:.9,doorHeight:2.02,firstNumber:1};
 // The marked blank retaining wall is under the opposite (eastern) garden.
-export const eastCellars={...cellars,x0:15.5,x1:34.5,front:-1.5,back:4.6,approachFront:-5.65,roofLevel:2.55,count:6,pitch:19/6,firstNumber:9};
+export const eastCellars={...cellars,x0:15.5,x1:34.5,front:-1.5,back:4.6,approachFront:-5.65,roofLevel:2.55,count:10,pitch:1.9,firstNumber:15};
 export const cellarRows=[cellars,eastCellars];
 export const cellarDoors=cellarRows.flatMap((c,row)=>Array.from({length:c.count},(_,i)=>({row,x:c.x0+(i+.5)*c.pitch-c.doorWidth/2,z:c.front,width:c.doorWidth,id:c.firstNumber+i})));
 const smooth=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t)};
@@ -20,7 +20,7 @@ export function parkingCeilingHeight(x,z,base){return parkingFloorHeight(x,z,bas
 // Extension of the storage cellars under the former lower lawn, which is
 // levelled to the west-garden height: 16 units either side of a central
 // corridor, entered from the cellar courtyard in line with the existing row.
-export const westCellars={x0:-46.5,x1:-35.6,z0:-3.7,z1:23.5,floor:.06,ceiling:2.3,roofLevel:2.58,corridor:{x0:-41.95,x1:-40.15},count:8,firstNumber:15,doorWidth:.9,doorHeight:2.02,approachFront:-8.8};
+export const westCellars={x0:-46.5,x1:-35.6,z0:-3.7,z1:23.5,floor:.06,ceiling:2.3,roofLevel:2.58,corridor:{x0:-41.95,x1:-40.15},count:8,firstNumber:25,doorWidth:.9,doorHeight:2.02,approachFront:-8.8};
 export const levelledLawn={x0:-46.5,x1:-32.5,z0:-3.7,z1:23.5,level:2.58};
 export function westCellarAt(x,z){const c=westCellars;return x>=c.x0&&x<=c.x1&&z>=c.z0&&z<=c.z1?c:null}
 export function cellarAt(x,z){return cellarRows.find(c=>x>=c.x0&&x<=c.x1&&z>=c.front&&z<=c.back)}
