@@ -24,10 +24,12 @@ export function createWalker(look={}){
  const jaw=add(head,new T.SphereGeometry(.072,20,14),skin,0,-.055,-.022);jaw.scale.set(1,.9,1);
  const hairCap=add(head,new T.SphereGeometry(.104,28,16,0,Math.PI*2,0,Math.PI*.52),hair,0,.012,.006);hairCap.scale.set(.88,1.1,1);
  add(head,new T.SphereGeometry(.03,10,8),hair,0,.02,.07).scale.set(2.6,1.9,1.2);
+ if(look.longHair){add(head,new T.SphereGeometry(.1,20,14),hair,0,-.075,.055).scale.set(.9,1.55,.8);add(head,new T.SphereGeometry(.07,16,12),hair,0,-.2,.075).scale.set(1.05,1.5,.7)}
  for(const s of [-1,1]){add(head,new T.SphereGeometry(.024,12,10),skin,s*.087,-.005,.005).scale.set(.45,1,.8);
   add(head,new T.SphereGeometry(.0105,10,8),eye,s*.032,.012,-.09);add(head,new T.BoxGeometry(.03,.006,.008),hair,s*.032,.034,-.089)}
  const nose=add(head,new T.ConeGeometry(.014,.04,10),skin,0,-.012,-.1);nose.rotation.x=-Math.PI/2.4;
  add(head,new T.BoxGeometry(.034,.005,.006),mat(0x9b5d52,.6),0,-.05,-.088);
+ if(look.skirt){const sk=add(body,new T.CylinderGeometry(.19,.275,.5,28,1,true),mat(look.skirt,.8,{side:T.DoubleSide}),0,-.26,0);sk.scale.set(1,1,.78);sk.castShadow=true}
  // Arms: shoulder → elbow → hand.
  const arms=[];
  for(const s of [-1,1]){
