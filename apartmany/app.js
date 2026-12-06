@@ -13,6 +13,7 @@ import {buildVariant,garageFlats,guestFlats} from './variants.js';
 import {buildForest} from './forest.js';
 import {buildSurroundings} from './surroundings.js';
 import {buildSeniorGarden} from './senior-garden.js';
+import {buildApartmentGarden,buildOrchard} from './lawn-gardens.js';
 import {applyCaretakerLayout,buildCaretakerInterior,caretaker,caretakerBarrierAt} from './caretaker-house.js';
 import {createDriving} from './driving.js';
 import {prepareCarAssets} from './parked-cars.js';
@@ -59,7 +60,7 @@ $('quality').onchange=()=>{renderQuality.setQuality($('quality').value);const si
 const mat=surface('plaster'),sideMat=mat,slabMat=surface('paving'),glassMat=glassMaterial(),frameMat=new T.MeshStandardMaterial({color:0x30383b,metalness:.72,roughness:.3});
 function box(g,x,y,z,w,h,d,m){const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),m);mesh.position.set(x,y,z);mesh.castShadow=!m.transparent;mesh.receiveShadow=true;g.add(mesh);return mesh}
 const ground=box(scene,0,-.5,0,210,.5,190,new T.MeshStandardMaterial({color:0xbccbc2,roughness:1}));const grid=new T.GridHelper(160,32,0xb1c1be,0xc5d1cc);grid.position.y=-.235;scene.add(grid);
-const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();if(!VARIANT){scene.add(frontGardens);scene.add(buildEntrances());}scene.add(buildEastGarden());scene.add(buildWestCellars());const forest=buildForest();forest.add(buildSurroundings());if(VARIANT==='dss')forest.add(buildSeniorGarden());scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
+const exterior=buildExterior();scene.add(exterior);const frontGardens=buildFrontGardens();if(!VARIANT){scene.add(frontGardens);scene.add(buildEntrances());}scene.add(buildEastGarden());scene.add(buildWestCellars());const forest=buildForest();forest.add(buildSurroundings());if(VARIANT==='dss')forest.add(buildSeniorGarden());else if(VARIANT==='medirok')forest.add(buildSeniorGarden({greenhouse:false}));else forest.add(buildApartmentGarden());forest.add(buildOrchard());scene.add(forest);const installations=buildInstallations(data,furnishingData);scene.add(installations);
 const groups=[],floorMeshes=[],roofMeshes=[],doorPivots=[],extraInteriors=[];
 const doorMat=surface('wood'),jambMat=new T.MeshStandardMaterial({color:0xe1dfd7,roughness:.58}),handleMat=new T.MeshStandardMaterial({color:0x899399,metalness:.9,roughness:.22});
 const entranceDoorMat=new T.MeshStandardMaterial({color:0xc3262e,roughness:.42,emissive:0x5a0a0d,emissiveIntensity:.35});entranceDoorMat.name='Vstupné dvere bytov';
