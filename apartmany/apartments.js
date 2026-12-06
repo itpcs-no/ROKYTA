@@ -80,7 +80,7 @@ export function buildApartmentGuide(scene,data,$,preloaded=null,groups=[]){
   state.info=info;const g=info.grid,n=g.cols*g.rows;state.grid=g.floors.map(runs=>unpack(runs,n));state.floor=currentFloor();draw();
   addFloorTints();
   const s=info.summary,care=info.apartments.filter(a=>a.kind!=='apartment');
-  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.`;
+  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.<br>Nad bývalou garážou ešte dva apartmány N.01 a N.02 (po ≈ 40 m²): spolu 27 bytov, 2 040 m² čistej plochy.`;
   list.innerHTML=[0,1,2].map(f=>`<div class="apfloor">${FLOOR_NAME[f]}</div>`+info.apartments.map((a,i)=>({a,i})).filter(({a})=>a.floor===f).map(({a,i})=>
    `<button class="aprow" data-index="${i}"><i style="background:${a.color}"></i><b>${a.kind==='apartment'?a.code:a.name}</b><span>${a.type}</span><span>${fmt(a.width)} × ${fmt(a.depth)} m</span><em>${fmt(a.area)} m²</em></button>`).join('')).join('');
   for(const row of list.querySelectorAll('[data-index]'))row.onclick=()=>{map.classList.add('showunits');select(+row.dataset.index,{switchFloor:true})};
