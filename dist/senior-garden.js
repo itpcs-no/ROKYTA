@@ -4,13 +4,15 @@ import {exteriorHeight} from './project-geometry.js';
 
 // Záujmové aktivity seniorov mimo hlavnej budovy (Dom seniorov): skleník, vyvýšené záhony,
 // chodník na prechádzky s lavičkami a altánok. Stojí na vyrovnanom trávniku západne od záhradného bloku.
-export function buildSeniorGarden(){
+export function buildSeniorGarden(opts={}){
+ const withGreenhouse=opts.greenhouse!==false;
  const root=new T.Group();root.name='Záujmové aktivity – skleník a záhony';
  const y0=exteriorHeight(-23,10);
  const wood=new T.MeshStandardMaterial({color:0x9a7a52,roughness:.85}),soil=new T.MeshStandardMaterial({color:0x4a3626,roughness:1});
  const frame=new T.MeshStandardMaterial({color:0xe9eeee,metalness:.5,roughness:.4}),gravel=new T.MeshStandardMaterial({color:0xc8c0ae,roughness:1});
  const plant=new T.MeshStandardMaterial({color:0x5c8f3d,roughness:.9}),plant2=new T.MeshStandardMaterial({color:0x7aa346,roughness:.9});
  const box=(x,y,z,w,h,d,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y0+y,z);o.castShadow=true;o.receiveShadow=true;root.add(o);return o};
+ if(withGreenhouse){
  // skleník 7 × 4 m, sedlová strecha, v strede pracovný stôl a debny
  const gx=-23,gz=5.4,gw=7,gd=4,gh=2.2;
  box(gx,.1,gz,gw+.2,.2,gd+.2,new T.MeshStandardMaterial({color:0xb9b5aa,roughness:1}));
@@ -24,6 +26,7 @@ export function buildSeniorGarden(){
  for(let i=0;i<6;i++){box(gx-2.4+i*.96,1.05,gz-.1,.5,.18,.4,wood);box(gx-2.4+i*.96,1.16,gz-.1,.4,.1,.3,i%2?plant:plant2)}
  for(const s of [-1,1])for(let i=0;i<5;i++){box(gx-2.6+i*1.3,.55,gz+s*1.55,1.0,.7,.45,wood);box(gx-2.6+i*1.3,.95,gz+s*1.55,.9,.2,.38,i%2?plant:plant2)}
  box(gx,1.0,gz+gd/2,1.0,2.0,.04,glass);
+ }
  // vyvýšené záhony 2,4 × 1,0 × 0,8 m, prístupné z vozíka (ulička 1,4 m)
  for(let r=0;r<3;r++)for(let c=0;c<4;c++){
   const x=-28.6+c*3.1,z=9.5+r*2.6;

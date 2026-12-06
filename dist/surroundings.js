@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {instancedTrees} from './ez-trees.js';
 import {siteBoundary,inSitePolygon} from './site-layout.js';
+import {roadPublicSouth,roadPublicNorth,roadLink,roadEast,inMeadow,distToRoads} from './region-map.js';
 
 // Širšie okolie podľa leteckých záberov z roku 2007: otvorená lúka so šikmými pásmi kosenia na východe,
 // súvislý les na západe a juhu, verejná cesta pred areálom pokračujúca ďalej do krajiny.
@@ -18,22 +19,26 @@ export function buildSurroundings(){
  // lúka až po horizont
  const geo=new T.PlaneGeometry(900,900);geo.rotateX(-Math.PI/2);
  const meadow=new T.Mesh(geo,new T.MeshStandardMaterial({map:meadowTexture(),roughness:1}));meadow.position.y=-.32;meadow.receiveShadow=true;meadow.name='Lúka okolo areálu';root.add(meadow);
- // verejná cesta pokračuje za okraj areálu až do krajiny (napojenie na existujúcu komunikáciu)
- const asphalt=new T.MeshStandardMaterial({color:0x4a4d4d,roughness:.92}),edge=new T.MeshStandardMaterial({color:0xcfd2cc,roughness:.9});
- for(const [z0,z1] of [[70,420],[-420,-65]]){
-  const len=z1-z0,zc=(z0+z1)/2;
-  const r=new T.Mesh(new T.BoxGeometry(5.5,.08,len),asphalt);r.position.set(51.5,-.02,zc);r.receiveShadow=true;root.add(r);
-  for(const dx of [-2.55,2.55]){const l=new T.Mesh(new T.BoxGeometry(.12,.09,len),edge);l.position.set(51.5+dx,-.015,zc);root.add(l)}
- }
- // les: súvislý pás na západe a juhu, riedke skupiny stromov na východe
+ // cesty podľa mapy: verejná cesta na západe, druhá cesta z východnej strany areálu, spojka pri jazere
+ const asphalt=new T.MeshStandardMaterial({color:0x4a4d4d,roughness:.92}),gravel=new T.MeshStandardMaterial({color:0x9a9488,roughness:1});
+ const ribbon=(pts,w,mat,y)=>{for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c,d]=pts[i],len=Math.hypot(c-a,d-b);const m=new T.Mesh(new T.BoxGeometry(w,.08,len+w*.5),mat);m.position.set((a+c)/2,y,(b+d)/2);m.rotation.y=Math.atan2(c-a,d-b);m.receiveShadow=true;root.add(m)}};
+ ribbon(roadPublicSouth,5.5,asphalt,-.02);ribbon(roadPublicNorth,5.5,asphalt,-.02);ribbon(roadLink,4,gravel,-.02);ribbon(roadEast,4.5,gravel,-.02);
+ // rodinné domy na svahu za verejnou cestou (severozápad na mape)
+ const wallM=new T.MeshStandardMaterial({color:0xe3ddd0,roughness:.9}),roofM=new T.MeshStandardMaterial({color:0x8a4b38,roughness:.85});
+ for(const [x,z,w,d,r] of [[88,60,9,7,.3],[105,40,8,6,-.2],[120,72,10,7,.5],[128,28,8,7,0],[100,12,9,7,.2],[142,52,9,6,-.4],[78,82,8,6,.1],[150,12,8,7,.6]]){
+  const g=new T.Group(),h=new T.Mesh(new T.BoxGeometry(w,3.4,d),wallM);h.position.y=1.7;h.castShadow=true;g.add(h);
+  const rf=new T.Mesh(new T.CylinderGeometry(0,Math.hypot(w,d)*.62,2.3,4),roofM);rf.rotation.y=Math.PI/4+Math.atan2(d,w)-Math.PI/4;rf.scale.set(w/Math.hypot(w,d)*1.2,1,d/Math.hypot(w,d)*1.2);rf.position.y=4.5;rf.castShadow=true;g.add(rf);
+  g.position.set(x,0,z);g.rotation.y=r;root.add(g)}
+ // les: východ a sever súvislý, západ za cestou redší, juh pod jazerom; pasienka južne od areálu zostáva otvorená
  let seed=9031;const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
  const ring=siteBoundary.flatMap(p=>p.points),trees=[];
- for(let i=0;i<20000&&trees.length<650;i++){
-  const x=-300+rnd()*600,z=-300+rnd()*600;
-  if(Math.abs(x)<100&&Math.abs(z)<92)continue;           // vnútro už vypĺňa pôvodný les
-  if(inSitePolygon(x,z,ring)||Math.abs(x-51.5)<8)continue;
-  const west=x<-60,south=z>45,north=z<-95;
-  const p=west?.95:south?.8:north?.55:.06+.1*Math.max(0,Math.sin(x*.03)*Math.cos(z*.04));
+ for(let i=0;i<30000&&trees.length<700;i++){
+  const x=-300+rnd()*600,z=-420+rnd()*620+0;
+  if(Math.abs(x)<100&&Math.abs(z)<92)continue;
+  if(inSitePolygon(x,z,ring)||distToRoads(x,z)<8||inMeadow(x,z))continue;
+  const east=x<-45,north=z>105,west=x>150||(x>60&&z<-190),housesZone=x>70&&x<165&&z>-5&&z<95;
+  if(housesZone&&rnd()<.75)continue;
+  const p=east?.95:north?.85:west?.6:z<-290?.8:.35;
   if(rnd()>p)continue;
   if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<5))continue;
   trees.push({x,z,y:0,height:10+rnd()*10,rotation:rnd()*6.283,tint:rnd(),spread:.9+rnd()*.3});

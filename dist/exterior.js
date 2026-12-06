@@ -47,6 +47,8 @@ export function buildExterior(){
   if(f<2)balcony('x',front,x0,x1,y,1.8,-1);
  }
  cap('long-wing',upper.x0,upper.x1,upper.z0,VARIANT?-10.08:-12.08,levels[3]);
+ // Apartmány: pás 2 m medzi 3. NP a zadnou hranou 2. NP bol bez strechy – uzavrieť strešnou doskou 2. NP.
+ if(!VARIANT)cap('long-wing-back',upper.x0,upper.x1,-12.08,-10.08,levels[2]);
  // A single U-shaped top deck joins both end terraces to the front balcony.
  // Rail only exposed edges; the two 3.05 m connections and facade doors stay clear.
  const deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[upper.x1,-10.08],[upper.x1,upper.z0],[upper.x0,upper.z0],[upper.x0,-10.08],[-28.85,-10.08]];

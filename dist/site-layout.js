@@ -57,7 +57,7 @@ export function siteRoads(level){
  const turnZ=g.z+s.turnRadius,turnX=s.x+s.turnRadius;
  // A graded lane inside the boundary, a rounded turn through the new gate,
  // and a crossfall at the public-road joint all share this one height model.
- const heightAt=(x,z)=>{const t=clamp((z-turnZ)/(entrance.z-roads[0].width/2-turnZ)),u=t*t*(3-2*t),base=endLevel+(level-endLevel)*u,apronStart=g.x+1.2,w=clamp((x-apronStart)/(48.75-apronStart));return w?base+(closestRoad(51.5,z,publicRoad).height-base)*w:base};
+ const heightAt=(x,z)=>{const t=clamp((z-(entrance.z-roads[0].width/2-14))/14),u=t*t*(3-2*t),base=endLevel+(level-endLevel)*u,apronStart=g.x+1.2,w=clamp((x-apronStart)/(48.75-apronStart));return w?base+(closestRoad(51.5,z,publicRoad).height-base)*w:base};
  const points=[],count=Math.ceil((entrance.z-turnZ)*2);
  for(let i=0;i<=count;i++){const z=entrance.z+(turnZ-entrance.z)*i/count;points.push([s.x,z,heightAt(s.x,z)])}
  for(let i=1;i<=24;i++){const angle=Math.PI+i*Math.PI/48,x=turnX+s.turnRadius*Math.cos(angle),z=turnZ+s.turnRadius*Math.sin(angle);points.push([x,z,heightAt(x,z)])}
