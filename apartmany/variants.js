@@ -56,6 +56,37 @@ export function garageFlats(data,furn){
  }
 }
 
+
+// --- dva apartmány pre návštevy nad bývalou garážou (3. NP) ---------------------
+// Vstup z dennej miestnosti záhradného bloku cez krátku chodbu pri východnej stene; oddelené od izieb obyvateľov.
+export function guestFlats(data,furn){
+ const f=2,{x0:gx0,x1:gx1,z0:gz0,z1:gz1}=garage,W=data[f],R=furn.floors[f],L=W.walls;
+ const nz=16.01,cx0=-3.7,cx1=-2.5,mid=-9.9,zd=19.9;
+ const wins=[],doors=[];
+ // obvod: sever (západne od bloku), západ, juh, východ
+ wall(L,'x',gz0,gx0,-7.94,.3,[[-12.2,-10.6]]);wins.push(win('x',gz0,-11.4,1.6,.9,1.4));
+ wall(L,'z',-7.94,gz0,nz,.3);
+ wall(L,'z',gx0,gz0,gz1,.3,[[17.6,19.0],[21.4,22.8]]);wins.push(win('z',gx0,18.3,1.4,.9,1.4),win('z',gx0,22.1,1.4,.9,1.4));
+ wall(L,'x',gz1,gx0,gx1,.3,[[-12.2,-10.4],[-8.4,-6.6],[-5.6,-4.0]]);wins.push(win('x',gz1,-11.3,1.8,.1,2.1),win('x',gz1,-7.5,1.8,.1,2.1),win('x',gz1,-4.8,1.6,.1,2.1));
+ wall(L,'z',gx1,nz,gz1,.3,[[17.6,19.0],[21.4,22.8]]);wins.push(win('z',gx1,18.3,1.4,.9,1.4),win('z',gx1,22.1,1.4,.9,1.4));
+ // chodba a deliace steny
+ wall(L,'z',cx0,nz,gz1,.15,[[17.4,18.3],[21.2,22.1]]);
+ doors.push(door('x',nz,-3.6,1.0,1),door('z',cx0,17.4,.9,-1),door('z',cx0,21.2,.9,-1));
+ wall(L,'x',zd,gx0,cx0,.15);
+ wall(L,'z',mid,gz0,zd,.12,[[17.2,18.1]]);doors.push(door('z',mid,17.2,.9,1));
+ // byt A (2-izbový): spálňa na západe, obývačka s kuchyňou, kúpeľňa
+ wall(L,'x',18.1,-9.9,-8.2,.1,[[-9.7,-8.8]]);wall(L,'z',-8.2,nz,18.1,.1);doors.push(door('x',18.1,-9.7,.9,1));
+ R.push(F('shower',-9.8,nz+.1,-9.0,nz+.9,'n'),F('wc',-8.9,nz+.1,-8.3,nz+.8,'n'),F('vanity',-9.8,nz+1.1,-9.1,nz+1.7,'n'));
+ R.push(F('bed',-12.9,gz0+.3,-11.9,gz0+2.3,'e'),F('bed',-11.7,gz0+.3,-10.7,gz0+2.3,'e'),F('wardrobe',-12.9,zd-1.0,-10.5,zd-.35,'s'));
+ R.push(F('kitchen',-5.0,nz+.15,-3.9,nz+2.6,'e'),F('dining',-7.4,18.2,-6.2,19.1,'n'),F('sofa',-9.7,18.7,-8.3,19.6,'s'),F('coffee',-9.3,18.4,-8.4,18.8,'n'));
+ // byt B (1-izbový s kuchynským kútom, až 4 osoby)
+ wall(L,'x',21.4,-5.9,cx0,.1,[[-5.8,-4.9]]);wall(L,'z',-5.9,zd,21.4,.1);doors.push(door('x',21.4,-5.7,.8,-1));
+ R.push(F('shower',-5.8,zd+.1,-5.0,zd+.9,'n'),F('wc',-4.9,zd+.1,-4.3,zd+.8,'n'),F('vanity',-5.8,zd+1.0,-5.1,zd+1.4,'n'));
+ R.push(F('bed',-12.9,zd+.4,-11.9,zd+2.4,'e'),F('bed',-11.7,zd+.4,-10.7,zd+2.4,'e'),F('bed',-12.9,gz1-2.4,-11.9,gz1-.4,'e'),F('bed',-11.7,gz1-2.4,-10.7,gz1-.4,'e'));
+ R.push(F('kitchen',-9.6,gz1-.8,-7.6,gz1-.2,'s'),F('dining',-8.4,22.0,-7.2,22.9,'n'),F('sofa',-6.8,gz1-1.0,-4.9,gz1-.3,'s'),F('wardrobe',-10.2,zd+.2,-9.6,zd+1.8,'e'));
+ W.windows.push(...wins);W.doors.push(...doors);
+}
+
 // --- rozloženie krídla --------------------------------------------------------
 // riadok: [názov, šírka, druh, lôžka]; druhy: izba, hala, schody, spoj (spojenie so schodiskovým blokom), tech, prech (prechod)
 const R1=(n,w)=>[n,w,'izba',1],R2=(n,w)=>[n,w,'izba',2],H=(n,w,k='hala')=>[n,w,k,0];
@@ -84,7 +115,7 @@ const DSS=[
 const MED=[
  [[ST(),H('Vstup, recepcia a čakáreň',9,'vstup'),...[1,2,3,4,5,6].map(i=>H('Ambulancia '+i,5.2,'zdrav')),H('Odber a laboratórium',5.5,'zdrav'),H('Čakáreň',6.3),ST()],
   [H('Technika',3,'tech'),H('Denný stacionár (15 miest)',16,'jedalen'),H('Rehabilitácia',9,'rehab'),H('Ergoterapia',6),H('Šatne personálu',5),H('Lôžkový výťah, schodisko',7,'schody'),H('Lekáreň, sklad',5.7,'sklad'),H('Administratíva',3,'admin')]],
- roomsFloor(12,5),roomsFloor(12,5)];
+ dssRooms(),dssRooms()];
 export const LAYOUTS={dss:DSS,medirok:MED};
 
 function furnishHall(rec,name,kind,x0,x1,zA,zB,back){ // zA..zB = hĺbka miestnosti, back = strana opretia ('n' | 's')
@@ -143,7 +174,7 @@ export function buildVariant(v,orig){
   const W=data[f],L=W.walls,R=furn.floors[f],[S,N]=lay[f];
   // obvod ostatných častí (spojovací blok, pre f=0 aj garáž); záhradný blok a garáž 2. NP sa stavajú ručne nižšie
   footprints[f].forEach(([a,b,c,d],i)=>{
-   if(i===0||i===2||(i===3&&f===1))return;
+   if(i===0||i===2||(i===3&&f>=1))return;
    const near=(x,z)=>footprints[f].some((r,j)=>j!==i&&x>r[0]+.05&&x<r[2]-.05&&z>r[1]+.05&&z<r[3]-.05);
    const e=[['x',b,a,c],['x',d,a,c],['z',a,b,d],['z',c,b,d]];
    for(const [ax,fx,s,t] of e){
@@ -155,9 +186,9 @@ export function buildVariant(v,orig){
   });
   // obvod záhradného bloku
   wallW(W,'x',BZ0,BX0,CX0);wallW(W,'x',BZ0,CX1,BX1);
-  wallW(W,'z',BX1,BZ0,BZ1,f===1&&v==='dss'?[[2.9,4.7]]:[]);wallW(W,'z',BX0,BZ0,BZ1);
-  wallW(W,'x',BZ1,BX0,BX1,f===1?[[-6.6,-5.2]]:[]);
-  if(f===1&&v==='dss')W.doors.push(door('z',BX1,2.9,1.8,-1));
+  wallW(W,'z',BX1,BZ0,BZ1,f===1?[[2.9,4.7]]:[]);wallW(W,'z',BX0,BZ0,BZ1);
+  wallW(W,'x',BZ1,BX0,BX1,f===1?[[-6.6,-5.2]]:f===2?[[-3.6,-2.6]]:[]);
+  if(f===1)W.doors.push(door('z',BX1,2.9,1.8,-1));
   if(f===1)W.doors.push(door('x',BZ1,-6.6,1.4,-1));
   // krídlo: obvod
   const ex=(row,outerZ)=>{let x=X0;const gaps=[];let svc=false;
@@ -189,14 +220,8 @@ export function buildVariant(v,orig){
    if(vi>=0){let x=X0;for(let i=0;i<vi;i++)x+=S[i][1];W.doors.push(door('x',ZS,x+S[vi][1]/2-.9,1.8,1))}
   }
   // vnútro záhradného bloku
-  if(v==='dss')dssBlock(f,W,R,rowsBuild);
-  else{const r=footprints[f][2];if(r){const [a,b,c2,d2]=r,hall=f===0?'dining':'sofa';
-   for(let x=a+1.5;x<c2-1.6;x+=3.6)for(let z=b+1.5;z<d2-1.6;z+=4.2){
-    if(hall==='dining'){R.push(F('dining',x,z,x+1.1,z+.9,'n'));for(const dx of [-.3,1.2])R.push(F('chair',x+dx,z+.2,x+dx+.44,z+.64,dx<0?'e':'w'))}
-    else R.push(F('sofa',x,z,x+1.8,z+.75,'s'),F('coffee',x+.5,z+1.1,x+1.3,z+1.7,'n'))}}
-   // spojovací otvor záhradného bloku so schodiskovým blokom
-   wall(L,'x',BZ0,CX0,CX1,THIN,[[-1.2,1.2]]);}
-  if(v==='dss'&&f<3)wall(L,'x',BZ0,CX0,CX1,THIN,f===1?[[-2.4,-1.5],[3.2,4.1]]:[[.42,2.52]]);
+  dssBlock(f,W,R,rowsBuild,v);
+  if(f<3)wall(L,'x',BZ0,CX0,CX1,THIN,f===1?[[-2.4,-1.5],[3.2,4.1]]:[[.42,2.52]]);
  }
  // bývalá garáž (úroveň 2. NP): vľavo administratíva, vpravo príjem tovaru a vjazd pre zásobovanie, prepojený s kuchyňou
  {const {x0:a,x1:c,z0:b,z1:d}=garage,Wg=data[1],L=Wg.walls,R=furn.floors[1],mid=-7.72;
@@ -213,19 +238,20 @@ export function buildVariant(v,orig){
 }
 
 // Záhradný blok Domu seniorov
-function dssBlock(f,W,R,rowsBuild){
+function dssBlock(f,W,R,rowsBuild,v){
+ const med=v==='medirok';
  const L=W.walls,D=W.doors;
  if(f===0){ // 1. NP: chodba pozdĺž bloku a miestnosti na záujmové činnosti
   wall(L,'z',.42,BZ0,BZ1,THIN,[[1.2,2.1],[6.4,7.3],[11.6,12.5]]);wall(L,'z',2.52,BZ0,BZ1,THIN,[[1.2,2.1],[6.4,7.3],[11.6,12.5]]);
   for(const z of [4.39,10.2]){wall(L,'x',z,BX0,.42,THIN);wall(L,'x',z,2.52,BX1,THIN)}
   wall(L,'x',BZ0,CX0,.42,THIN,[[-2.4,-1.5]]);wall(L,'x',BZ0,2.52,CX1,THIN,[[3.2,4.1]]);
   for(const [x,y0,y1] of [[.42,1.2,2.1],[.42,6.4,7.3],[.42,11.6,12.5],[2.52,1.2,2.1],[2.52,6.4,7.3],[2.52,11.6,12.5]])D.push(door('z',x,y0,.9,x<1?-1:1));
-  furnishHall(R,'Pohybová miestnosť a cvičebňa','hala',BX0,.42,BZ0,4.39,'n');
-  furnishHall(R,'Ateliér a dielňa','dielna',BX0,.42,4.39,10.2,'n');
-  furnishHall(R,'Knižnica a klubovňa','klub',BX0,.42,10.2,BZ1,'s');
-  furnishHall(R,'Hudobná a spoločenská miestnosť','klub',2.52,BX1,BZ0,4.39,'n');
-  furnishHall(R,'Kaplnka – miestnosť ticha','hala',2.52,BX1,4.39,10.2,'n');
-  furnishHall(R,'Kaderníctvo a pedikúra','zdrav',2.52,BX1,10.2,BZ1,'s');
+  furnishHall(R,med?'Rehabilitácia – telocvičňa':'Pohybová miestnosť a cvičebňa','hala',BX0,.42,BZ0,4.39,'n');
+  furnishHall(R,med?'Ergoterapia a dielňa':'Ateliér a dielňa','dielna',BX0,.42,4.39,10.2,'n');
+  furnishHall(R,med?'Denný stacionár':'Knižnica a klubovňa','klub',BX0,.42,10.2,BZ1,'s');
+  furnishHall(R,med?'Procedúry a odbery':'Hudobná a spoločenská miestnosť','klub',2.52,BX1,BZ0,4.39,'n');
+  furnishHall(R,med?'Čakáreň':'Kaplnka – miestnosť ticha','hala',2.52,BX1,4.39,10.2,'n');
+  furnishHall(R,med?'Lekáreň a sklad zdravotníckeho materiálu':'Kaderníctvo a pedikúra','zdrav',2.52,BX1,10.2,BZ1,'s');
  }else if(f===1){ // 2. NP: úroveň vjazdu a zásobovania – kuchyňa pri garáži, jedáleň, spoločenská a návštevná miestnosť
   wall(L,'x',8.5,BX0,BX1,THIN,[[4.0,5.6]]);
   wall(L,'z',-1.0,8.5,BZ1,THIN,[[10.2,11.6]]); // výdajné okno medzi kuchyňou a jedálňou
