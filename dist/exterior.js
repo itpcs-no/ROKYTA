@@ -15,7 +15,7 @@ import {buildArchitectureFinish} from './architecture-finish.js';
 import {wellnessOutline,wellnessBeds} from './wellness-layout.js';
 import {courtSite,courtTerrainBounds,courtTerrainHeight} from './court-layout.js';
 import {subtractTopSurfaces,rectOutline,gradedSolid} from './surface-geometry.js';
-import {garage,ramp,levels,slabThickness,footprints,gardenStairs,gardenPaths,gardenPavedAreas,gardenInfill,gardenInfillHeight,gardenCornerJoin,gardenCornerJoinHeight,access,rampHeight,accessHeight,upperFloor as upper} from './project-geometry.js';
+import {VARIANT,garage,ramp,levels,slabThickness,footprints,gardenStairs,gardenPaths,gardenPavedAreas,gardenInfill,gardenInfillHeight,gardenCornerJoin,gardenCornerJoinHeight,access,rampHeight,accessHeight,upperFloor as upper} from './project-geometry.js';
 // Visual reconstruction of the 1 August 2018 references, fitted to the PDF footprint.
 // Facade opening rhythm and terrain are estimates, not measured survey geometry.
 export function buildExterior(){
@@ -46,7 +46,7 @@ export function buildExterior(){
   
   if(f<2)balcony('x',front,x0,x1,y,1.8,-1);
  }
- cap('long-wing',upper.x0,upper.x1,upper.z0,-12.08,levels[3]);
+ cap('long-wing',upper.x0,upper.x1,upper.z0,VARIANT?-10.08:-12.08,levels[3]);
  // A single U-shaped top deck joins both end terraces to the front balcony.
  // Rail only exposed edges; the two 3.05 m connections and facade doors stay clear.
  const deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[upper.x1,-10.08],[upper.x1,upper.z0],[upper.x0,upper.z0],[upper.x0,-10.08],[-28.85,-10.08]];
@@ -57,7 +57,7 @@ export function buildExterior(){
  const fullLength=upper.x0<=-28.8&&upper.x1>=28.8,railList=deckRails.map(r=>fullLength&&r[0]==='z'&&Math.abs(Math.abs(r[1])-28.85)<.01?['z',r[1],-23.92,upper.z0]:r).filter(r=>Math.abs(r[3]-r[2])>.05);
  for(const [axis,fixed,a,b] of railList){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
  // Connecting stair wing; fourth floor retained from the proposed drawings.
- for(let f=0;f<3;f++){const y=levels[f];for(const x of [-4.78,5.02])facade('z',x,-10.8,-1.4,y,2.78,[[-8,1.4,1.1,1.1],[-4.5,1.65,.12,2.2]]);}cap('connector',-4.81,4.91,-12.2,-1.35,levels[3]);
+ for(let f=0;f<3;f++){const y=levels[f];for(const x of [-4.78,5.02])facade('z',x,-10.8,-1.4,y,2.78,[[-8,1.4,1.1,1.1],[-4.5,1.65,.12,2.2]]);}cap('connector',-4.81,4.91,VARIANT?-10.65:-12.2,-1.35,levels[3]);
  for(const x of [-4.78,4.86])facade('z',x,-9.32,-1,levels[3],2.4,[],stone);for(const z of [-9.32,-1])facade('x',z,-4.78,4.86,levels[3],2.4,z===-9.32?[[.8,1,0,2.1]]:[],stone);cap('technical-floor',-4.82,4.89,-9.35,-.96,levels[3]+2.78);
  // Short garden wing: raised garden level, white lower facade, dark upper cladding.
 
