@@ -80,7 +80,7 @@ export function buildApartmentGuide(scene,data,$,preloaded=null,groups=[]){
   state.info=info;const g=info.grid,n=g.cols*g.rows;state.grid=g.floors.map(runs=>unpack(runs,n));state.floor=currentFloor();draw();
   addFloorTints();
   const s=info.summary,care=info.apartments.filter(a=>a.kind!=='apartment');
-  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.<br>Nad bývalou garážou ešte dva apartmány N.01 a N.02 (po ≈ 40 m²): spolu 27 bytov, 2 040 m² čistej plochy.`;
+  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.<br>Nad bývalou garážou ešte dva apartmány N.01 a N.02 (po ≈ 40 m²): spolu 27 bytov, 2 130 m² čistej plochy.`;
   list.innerHTML=[0,1,2].map(f=>`<div class="apfloor">${FLOOR_NAME[f]}</div>`+info.apartments.map((a,i)=>({a,i})).filter(({a})=>a.floor===f).map(({a,i})=>
    `<button class="aprow" data-index="${i}"><i style="background:${a.color}"></i><b>${a.kind==='apartment'?a.code:a.name}</b><span>${a.type}</span><span>${fmt(a.width)} × ${fmt(a.depth)} m</span><em>${fmt(a.area)} m²</em></button>`).join('')).join('');
   for(const row of list.querySelectorAll('[data-index]'))row.onclick=()=>{map.classList.add('showunits');select(+row.dataset.index,{switchFloor:true})};
@@ -131,7 +131,8 @@ export function markApartmentEntrances(data,info){
 // by 0.5 m. Every vertex beyond the old inner faces moves with its wall, so the
 // rooms along the ends and the south facade grow and partitions stretch.
 const UP={xEnd:22.9,zSouth:-20.3,wing:-9.4};
-const upMove=(x,z)=>z>UP.wing?[x,z]:[x<-UP.xEnd?x-upperFloor.stretch.xNeg:x>UP.xEnd?x+upperFloor.stretch.xPos:x,z<UP.zSouth?z-upperFloor.stretch.z:z];
+const NORTH=2.0; // severná fasáda 3. NP sa posúva zarovno s 2. NP (z −12.08 → −10.08)
+const upMove=(x,z)=>z>UP.wing?[x,z]:[x<-UP.xEnd?x-upperFloor.stretch.xNeg:x>UP.xEnd?x+upperFloor.stretch.xPos:x,z<UP.zSouth?z-upperFloor.stretch.z:(z>-12.7&&z<-11.4?z+NORTH:z)];
 export function applyUpperFloorExtension(data,furniture){
  const d=data[2];
  d.walls=d.walls.map(p=>p.map(([x,z])=>upMove(x,z)));
@@ -155,12 +156,12 @@ export function applyUpperSuites(data){
   const s=u.s,X=v=>s<0?v:-v;   // mirror helper: values written for the -x end
   const r=(x0,z0,x1,z1)=>{const a=X(x0),b=X(x1);return rectP(Math.min(a,b),z0,Math.max(a,b),z1)};
   // Partition on the old end-wall line, door at z -17.4..-16.5.
-  d.walls.push(rectP(u.line-.075,-20.961,u.line+.075,-17.4),rectP(u.line-.075,-16.5,u.line+.075,-12.114));
+  d.walls.push(rectP(u.line-.075,-22.571,u.line+.075,-17.4),rectP(u.line-.075,-16.5,u.line+.075,-10.1));
   // Bedroom | bath and wardrobe (z = -16.0), bath | wardrobe (x = -26.0).
   const iw=Math.abs(u.wall),il=Math.abs(u.line)+.075;
-  d.walls.push(r(-iw,-16.075,-27.6,-15.925),r(-26.8,-16.075,-25.2,-15.925),r(-24.4,-16.075,-il,-15.925),r(-26.075,-15.925,-25.925,-12.114));
+  d.walls.push(r(-iw,-16.075,-27.6,-15.925),r(-26.8,-16.075,-25.2,-15.925),r(-24.4,-16.075,-il,-15.925),r(-26.075,-15.925,-25.925,-10.1));
   // South window onto the balcony strip.
-  const wx0=Math.min(X(-27.6),X(-25.0));d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:wx0,x1:wx0+2.6,z0:-21.36,z1:-20.95}));d.windows.push([wx0,-21.341,2.6,.38]);
+  const wx0=Math.min(X(-27.6),X(-25.0));d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:wx0,x1:wx0+2.6,z0:-22.97,z1:-22.56}));d.windows.push([wx0,-22.951,2.6,.38]);
   const door=(name,h,c,o)=>d.doors.push({name:`Apartmán ${u.code} · ${name}`,hinge:[X(h[0]),h[1]],closed:[X(c[0]),c[1]],open:[X(o[0]),o[1]],width:Math.hypot(c[0]-h[0],c[1]-h[1]),height:2.1});
   d.doors.push({name:`Apartmán ${u.code} · spálňa`,hinge:[u.line,-17.38],closed:[u.line,-16.52],open:[u.line-s*.86,-17.38],width:.86,height:2.1});
   door('kúpeľňa',[-27.58,-16.0],[-26.82,-16.0],[-27.58,-15.24]);
@@ -175,7 +176,7 @@ export function buildUpperSuites(){
   const box=(name,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(X(x),y,z);o.name=`${name} ${u.code}`;o.castShadow=!m.transparent;o.receiveShadow=true;g.add(o)};
   box('Manželská posteľ',-26.3,.25,-17.15,1.8,.5,2.05,white);box('Prikrývka',-26.3,.53,-17.35,1.8,.06,1.6,fabric);box('Čelo postele',-26.3,.7,-16.15,1.9,.9,.08,wood);
   for(const x of [-27.55,-25.05])box('Nočný stolík',x,.25,-16.45,.45,.5,.4,wood);
-  box('Kreslo pri okne',-24.5,.4,-20.3,.8,.8,.8,fabric);box('Komoda',-28.2,.45,-19.6,.45,.9,1.4,wood);
+  box('Kreslo pri okne',-24.5,.4,-21.9,.8,.8,.8,fabric);box('Komoda',-28.2,.45,-21.2,.45,.9,1.4,wood);
   box('Vaňa',-27.5,.3,-12.75,1.7,.6,.8,white);box('Sprchový kút',-26.6,.03,-14.5,.9,.06,.9,white);box('Sklo sprchy',-26.6,1.05,-14.03,.9,2,.01,glass);
   box('Dvojumývadlo',-28.2,.85,-14.6,.45,.15,1.3,white);box('WC',-27.55,.26,-15.6,.42,.52,.6,white);box('Radiátor na uteráky',-26.2,1.1,-13.4,.04,.9,.5,steel);
   box('Šatníkové skrine',-24.95,1.1,-12.45,2.0,2.2,.6,white);box('Šatníkové skrine',-25.75,1.1,-14.0,.5,2.2,2.6,white);
