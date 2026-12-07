@@ -1,5 +1,6 @@
 import {sitePavedHeight,siteShoulderHeight,secondaryAccess} from './site-layout.js';
-import {caretakerGardenHeight,gardenBlend,sideApproach} from './caretaker-access-layout.js';
+import {caretakerGardenHeight,gardenBlend,sideApproach,westLawnHeight} from './caretaker-access-layout.js';
+const APT=!(typeof location!=='undefined'&&new URLSearchParams(location.search).get('v'));
 
 // Grassy replacement for the long eastern retaining wall shown by the owner.
 // Its rounded front stays beside the cellars, outside every doorway and apron.
@@ -12,7 +13,7 @@ export function gardenBankHeight(x,z,roadLevel){
  const width=gardenBankWidth(z);if(x>p.edgeX+width+1e-8)return null;
  if(width<1e-8)return p.top;
  const u=clamp((x-p.edgeX)/width),base=gardenBankBase(x,z,roadLevel);
- const inner=caretakerGardenHeight(z),top=inner+(gardenBankBase(p.edgeX,z,roadLevel)-inner)*smooth((z-p.rear)/(p.end-p.rear));
+ const inner=z<4.6?.06:Math.min(caretakerGardenHeight(z),westLawnHeight(z)),top=inner+(gardenBankBase(p.edgeX,z,roadLevel)-inner)*smooth((z-p.rear)/(p.end-p.rear));
  return base+(top-base)*(1-smooth(u));
 }
 export const gardenBankRows=[...new Set([p.front,p.front+.015,p.front+.05,p.front+.12,p.front+.25,p.front+.45,p.front+.75,p.front+1.1,p.front+1.6,p.front+2.4,p.front+3.3,p.front+p.roundLength,p.rear,p.end,gardenBlend.z0,gardenBlend.z1,sideApproach.z1,...Array.from({length:62},(_,i)=>p.front+i*.5)])].filter(z=>z<=p.end).sort((a,b)=>a-b);

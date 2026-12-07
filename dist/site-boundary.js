@@ -96,7 +96,15 @@ export function buildSiteBoundary(){
  });
  // Detached white service building and its gently curved sheet-metal roof.
  const h=serviceHouse,cx=(h.x0+h.x1)/2,cz=(h.z0+h.z1)/2;
- const building=box(cx,h.base+h.eaves/2,cz,h.x1-h.x0,h.eaves,h.z1-h.z0);building.name='Vedľajší objekt osadený podľa situačnej mapy';
+ const building=box(cx,h.base+h.eaves/2,cz,h.x1-h.x0,h.eaves,h.z1-h.z0);building.name='Batériové úložisko (bývalý objekt plynovej nádrže)';
+ // Batériové úložisko ≈ 200 kWh namiesto plynovej nádrže (východná časť areálu), pri ňom kaskáda tepelných čerpadiel vzduch–voda.
+ {const rack=new T.MeshStandardMaterial({color:0xdfe3e2,metalness:.35,roughness:.45}),led=new T.MeshStandardMaterial({color:0x38c172,emissive:0x1f8a4c,emissiveIntensity:.9}),fan=new T.MeshStandardMaterial({color:0x2a2f31,metalness:.5,roughness:.5}),warn=new T.MeshStandardMaterial({color:0xf2c230,roughness:.6});
+  box(h.x1+.04,h.base+2.55,h.z0+(h.z1-h.z0)*.55,.02,.32,.42,warn).name='Označenie: batériové úložisko – elektrické zariadenie';
+  for(const z of [h.z0+1.2,h.z1-1.2])for(let k=0;k<3;k++)box(h.x1+.03,h.base+.6+k*.6,z,.03,.32,.9,dark).name='Vetracia mriežka batériového úložiska';
+  for(let i=0;i<4;i++){const z=h.z0+2.2+i*1.35;box(h.x0+.7,h.base+1.05,z,1.0,2.0,.9,rack).name='Batériový modul (skriňa) '+(i+1);box(h.x0+1.21,h.base+1.8,z,.02,.06,.06,led)}
+  const px=h.x1+2.2;box(px,.08,(h.z0+h.z1)/2-2.5,1.6,.16,6.2,concrete).name='Základ tepelných čerpadiel';
+  for(let i=0;i<3;i++){const z=(h.z0+h.z1)/2-4.6+i*2.05;const u=box(px,.16+.66,z,1.05,1.32,1.75,rack);u.name='Tepelné čerpadlo vzduch–voda '+(i+1);for(const dz of [-.42,.42]){const f=new T.Mesh(new T.CylinderGeometry(.34,.34,.03,28),fan);f.rotation.z=Math.PI/2;f.position.set(px+.54,.82,z+dz);f.name='Ventilátor tepelného čerpadla';root.add(f)}}
+ }
  box(cx,.13,cz,h.x1-h.x0+.12,.26,h.z1-h.z0+.12,concrete);
  for(const [i,fraction] of [.2,.55,.83].entries()){
   const z=h.z0+(h.z1-h.z0)*fraction,isDoor=i===1;

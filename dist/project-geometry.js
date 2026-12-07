@@ -5,7 +5,7 @@ import {hillsideParking,parkingBlockAt,parkingFloorHeight,parkingCeilingHeight,c
 import {homeWalkingHeight} from './homes-layout.js';
 import {wellnessWalkingHeight} from './wellness-layout.js';
 import {gardenBankHeight} from './garden-bank-layout.js';
-import {caretakerApproach,sideApproach,gardenBlend,caretakerGardenHeight} from './caretaker-access-layout.js';
+import {caretakerApproach,sideApproach,gardenBlend,caretakerGardenHeight,westLawn,westLawnHeight} from './caretaker-access-layout.js';
 export const garage={x0:-13.091288,x1:-2.341267,z0:15.503966,z1:23.828992,floor:2.78,doorZ0:17.403992,doorZ1:22.903974,doorHeight:3};
 export const ramp={...caretakerApproach,angle:Math.atan((caretakerApproach.top-caretakerApproach.bottom)/(caretakerApproach.x1-caretakerApproach.x0))*180/Math.PI};
 export function rampHeight(x){return ramp.top+(ramp.bottom-ramp.top)*Math.max(0,Math.min(1,(x-ramp.x0)/(ramp.x1-ramp.x0)))}
@@ -22,11 +22,11 @@ export const slabThickness=.23;
 export const VARIANT=(typeof location!=='undefined'&&new URLSearchParams(location.search).get('v'))||'';
 export const upperFloor=VARIANT
  ?{x0:-28.85,x1:28.85,z0:-22.98,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:5.17,xPos:5.12,z:2.11}}
- :{x0:-27.85,x1:27.85,z0:-22.98,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:4.17,xPos:4.12,z:2.11}};
+ :{x0:-27.0,x1:27.0,z0:-21.18,z1:-11.41,source:{x0:-23.68,x1:23.73,z0:-20.87},stretch:{xNeg:4.17,xPos:4.12,z:2.11}}; // apartmány: 3. NP s terasami 1,8 m (juh, východ, západ) a severnou pavlačou
 export const footprints=[
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
  [[-28.85,-22.98,28.85,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01],[garage.x0,garage.z0,garage.x1,garage.z1]],
- [[upperFloor.x0,upperFloor.z0,upperFloor.x1,-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
+ [[upperFloor.x0,upperFloor.z0,upperFloor.x1,upperFloor.z1??-10.08],[-4.81,-10.65,4.91,-1.35],[-7.94,-1.42,10.89,16.01]],
  [[-4.82,-9.35,4.89,-.96]]
 ];
 // The eastern flight fills the former gap up to the raised garden at x=15.5.
@@ -78,6 +78,7 @@ export function exteriorHeight(x,z,referenceHeight){
  if(z>=garage.z0&&z<=garage.z1&&x>=garage.x0&&x<garage.x1)y=garage.floor;
  if(x>=access.x0&&x<=access.x1&&z>=access.z0&&z<=access.z1)y=accessHeight(x,z);
  if(x>=sideApproach.x0&&x<=sideApproach.x1&&z>=gardenBlend.z0&&z<=sideApproach.z1)y=caretakerGardenHeight(z);
+ if(x>westLawn.x0&&x<westLawn.x1&&z>=westLawn.z0&&z<westLawn.z1)y=westLawnHeight(z);
  for(const c of cellarRows)if(x>=c.x0&&x<=c.x1&&z>=c.approachFront&&z<=c.front)y=c.floor;
  const sportsHeight=courtWalkingHeight(x,z,ramp.bottom);if(sportsHeight!==null)y=sportsHeight;
  const road=sitePavedHeight(x,z,ramp.bottom);if(road!==null)y=road;

@@ -1,4 +1,4 @@
-import {sideApproach,gardenBlend,caretakerGardenHeight} from './caretaker-access-layout.js';
+import {sideApproach,gardenBlend,caretakerGardenHeight,westLawn,westLawnHeight} from './caretaker-access-layout.js';
 import * as T from 'three';
 import {buildParkedCars} from './parked-cars.js';
 import {surface,glassMaterial} from './surface-materials.js';
@@ -41,22 +41,36 @@ export function buildExterior(){
   facade('x',front,x0,x1,y,2.78,centers.map(c=>[c,3.15,.08,2.23]),f===2?stone:white);
   // Dark piers and white horizontal fascias visible in the supplied front views.
   
-  for(const [a,b] of [[x0,-4.78],[5.02,x1]]){const rear=centers.filter(c=>c>a+1.5&&c<b-1.5);facade('x',back,a,b,y,2.78,rear.map((c,i)=>[c,i%2?1.6:2.1,f===2?1.3:.15,f===2?.65:2.1]));if(f===1)rear.filter((c,i)=>i%2===0).forEach(c=>balcony('x',back,c-1.6,c+1.6,y,1.05))}
+  for(const [a,b] of [[x0,-4.78],[5.02,x1]]){const rear=centers.filter(c=>c>a+1.5&&c<b-1.5);facade('x',back,a,b,y,2.78,rear.map((c,i)=>[c,i%2?1.6:2.1,f===2?1.3:.15,f===2?.65:2.1]));if(f===1&&VARIANT)rear.filter((c,i)=>i%2===0).forEach(c=>balcony('x',back,c-1.6,c+1.6,y,1.05))}
   for(const x of [x0,x1])facade('z',x,front,back,y,2.78,[[(front+back)/2,1.3,.9,1.15]]);
   
   if(f<2)balcony('x',front,x0,x1,y,1.8,-1);
  }
- cap('long-wing',upper.x0,upper.x1,upper.z0,-10.08,levels[3]);
+ cap('long-wing',upper.x0,upper.x1,upper.z0,upper.z1??-10.08,levels[3]);
  // Apartmány: pás 2 m medzi 3. NP a zadnou hranou 2. NP bol bez strechy – uzavrieť strešnou doskou 2. NP.
  // A single U-shaped top deck joins both end terraces to the front balcony.
  // Rail only exposed edges; the two 3.05 m connections and facade doors stay clear.
- const deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[upper.x1,-10.08],[upper.x1,upper.z0],[upper.x0,upper.z0],[upper.x0,-10.08],[-28.85,-10.08]];
+ let deckOutline,deckRails=[];if(!VARIANT){
+ // Apartmány: terasy 3. NP po 1,8 m (juh, východ, západ) a severná pavlač pred vstupmi do bytov.
+ deckOutline=[[-28.85,-22.98],[28.85,-22.98],[28.85,-10.08],[4.91,-10.08],[4.91,-10.65],[-4.81,-10.65],[-4.81,-10.08],[-28.85,-10.08]];
+ const sh=new T.Shape();deckOutline.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));sh.closePath();
+ const hole=new T.Path();[[upper.x0,upper.z0],[upper.x1,upper.z0],[upper.x1,upper.z1],[upper.x0,upper.z1]].forEach(([x,z],i)=>i?hole.lineTo(x,-z):hole.moveTo(x,-z));hole.closePath();sh.holes.push(hole);
+ const geo=new T.ExtrudeGeometry(sh,{depth:.24,bevelEnabled:false});geo.rotateX(-Math.PI/2);const dk=new T.Mesh(geo,paving);dk.position.y=levels[2]-.24;dk.castShadow=true;dk.receiveShadow=true;dk.name='Terasy 3. NP a severná pavlač';root.add(dk);
+ for(const [axis,fixed,a,b] of [['x',-22.98,-28.85,28.85],['z',-28.85,-22.98,-10.08],['z',28.85,-22.98,-10.08],['x',-10.08,-28.85,-4.81],['x',-10.08,4.91,28.85]]){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
+ const frosted=glassMaterial(true);frosted.name='Matné sklo deliacich stien terás';
+ for(const x of [-17.87,-8.94,0,8.94,17.87]){box(root,x,levels[2]+.9,(-22.98+upper.z0)/2,.05,1.8,upper.z0+22.98,frosted);box(root,x,levels[2]+1.82,(-22.98+upper.z0)/2,.07,.04,upper.z0+22.98,frame)}
+ for(const s of [-1,1]){const xa=s<0?-28.85:upper.x1,xb=s<0?upper.x0:28.85;box(root,(xa+xb)/2,levels[2]+.9,upper.z1,xb-xa,1.8,.05,frosted)}
+ // 2. NP: pavlač pred bytmi 2.05–2.07 na západnej časti
+ rail('x',-10.08,4.91,28.85,levels[1]);rail('z',28.85,-12.49,-10.08,levels[1]);
+}else{
+ deckOutline=[[-28.85,-23.92],[28.85,-23.92],[28.85,-10.08],[upper.x1,-10.08],[upper.x1,upper.z0],[upper.x0,upper.z0],[upper.x0,-10.08],[-28.85,-10.08]];
  const deckShape=new T.Shape();deckOutline.forEach(([x,z],i)=>i?deckShape.lineTo(x,-z):deckShape.moveTo(x,-z));deckShape.closePath();
  const deckGeo=new T.ExtrudeGeometry(deckShape,{depth:.24,bevelEnabled:false});deckGeo.rotateX(-Math.PI/2);const deck=new T.Mesh(deckGeo,paving);deck.position.y=levels[2]-.24;deck.castShadow=true;deck.receiveShadow=true;deck.name='Continuous balcony and end terraces';root.add(deck);
- const deckRails=[['x',-23.92,-28.85,28.85],['z',-28.85,-23.92,-10.08],['z',28.85,-23.92,-10.08],['x',-10.08,-28.85,upper.x0],['x',-10.08,upper.x1,28.85],['z',upper.x0,-12.08,-10.08],['z',upper.x1,-12.08,-10.08]];
+ deckRails=[['x',-23.92,-28.85,28.85],['z',-28.85,-23.92,-10.08],['z',28.85,-23.92,-10.08],['x',-10.08,-28.85,upper.x0],['x',-10.08,upper.x1,28.85],['z',upper.x0,-12.08,-10.08],['z',upper.x1,-12.08,-10.08]];
  // With the 3.NP built out to the ends, the end rails stop at the balcony strip.
  const fullLength=upper.x0<=-28.8&&upper.x1>=28.8,railList=deckRails.filter(r=>!(r[0]==='z'&&r[2]===-12.08)).map(r=>fullLength&&r[0]==='z'&&Math.abs(Math.abs(r[1])-28.85)<.01?['z',r[1],-23.92,upper.z0]:r).filter(r=>Math.abs(r[3]-r[2])>.05);
  for(const [axis,fixed,a,b] of railList){rail(axis,fixed,a,b,levels[2]);if(axis==='x')box(root,(a+b)/2,levels[2]-.12,fixed,b-a,.24,.08,white);else box(root,fixed,levels[2]-.12,(a+b)/2,.08,.24,b-a,white)}
+ }
  // Connecting stair wing; fourth floor retained from the proposed drawings.
  for(let f=0;f<3;f++){const y=levels[f];for(const x of [-4.78,5.02])facade('z',x,-10.8,-1.4,y,2.78,[[-8,1.4,1.1,1.1],[-4.5,1.65,.12,2.2]]);}cap('connector',-4.81,4.91,-10.65,-1.35,levels[3]);
  for(const x of [-4.78,4.86])facade('z',x,-9.32,-1,levels[3],2.4,[],stone);for(const z of [-9.32,-1])facade('x',z,-4.78,4.86,levels[3],2.4,z===-9.32?[[.8,1,0,2.1]]:[],stone);cap('technical-floor',-4.82,4.89,-9.35,-.96,levels[3]+2.78);
@@ -100,18 +114,18 @@ export function buildExterior(){
    subtractTopSurfaces(grass,gardenPavedAreas.map(rectOutline));
    box(root,x,2.51,22.4,19,.13,4,paving);
   }else{
-   root.add(gradedSolid({x0:sideApproach.x0,x1:sideApproach.x1,z0:soilFront,z1:gardenBlend.z0},()=>2.48,earth,'Podložie bočnej záhrady'));
-   const grass=box(root,x,2.51,(gardenBlend.z0-2.5)/2,19,.08,gardenBlend.z0+2.5,lawn);grass.name='Východná záhrada mimo chodníkov';
-   subtractTopSurfaces(grass,gardenPavedAreas.map(rectOutline));
-   root.add(gradedSolid(gardenBlend,(x,z)=>caretakerGardenHeight(z),lawn,'Trávnaté napojenie na znížený chodník'));
+   // Západný trávnik zrovnaný na úroveň dvora (bez navýšenia), kobky 15–24 stoja ako samostatný objekt so strechou s FV.
+   root.add(gradedSolid({x0:westLawn.x0,x1:westLawn.x1,z0:westLawn.z0,z1:sideApproach.z0},(x,z)=>westLawnHeight(z),lawn,'Západný trávnik zrovnaný na úroveň dvora'));
    root.add(gradedSolid(sideApproach,()=>sideApproach.level,paving,'Bočný chodník v jednej línii s príjazdom'));
+   rail('z',15.42,-2.8,13.575,2.575);
   }
-  box(root,x,2.525,12.8,19,.1,1.5,paving);
+  if(side<0)box(root,x,2.525,12.8,19,.1,1.5,paving);
  }
  box(root,-23,cellars.floor-.06,(cellars.approachFront+cellars.back)/2,25,.12,cellars.back-cellars.approachFront,paving).name='Cellar courtyard';const cellarRoof=box(root,-23,2.35,(cellars.front+cellars.back)/2,25,.22,cellars.back-cellars.front+.1,white);box(root,-23,2.49,(cellars.front+cellars.back)/2,25,.08,cellars.back-cellars.front+.1,lawn);const cellarBack=box(root,-23,1.1,cellars.back,25,2.3,.22,white);for(let x=-35.5;x<=-10.5;x+=3.125)box(root,x,1.1,cellars.front,.25,2.3,.25,white);
  const ec=eastCellars,ecX=(ec.x0+ec.x1)/2,ecZ=(ec.front+ec.back)/2;
  box(root,ecX,ec.floor-.06,(ec.approachFront+ec.back)/2,ec.x1-ec.x0,.12,ec.back-ec.approachFront,paving).name='Chodník a podlaha nových kobiek';
  const eastCellarRoof=box(root,ecX,(ec.ceiling+2.48)/2,ecZ,ec.x1-ec.x0,2.48-ec.ceiling,ec.back-ec.front,white);eastCellarRoof.name='Strop pod druhou záhradou';
+ {eastCellarRoof.name='Strecha kobiek 15–24 (fotovoltika)';box(root,ecX,2.5,ecZ,ec.x1-ec.x0+.2,.05,ec.back-ec.front+.2,roof);roofSurfaces.push({id:'kobky-15-24',x0:ec.x0,x1:ec.x1,z0:ec.front,z1:ec.back,top:2.525})}
  const eastCellarBack=box(root,ecX,(ec.floor+ec.ceiling)/2,ec.back,ec.x1-ec.x0,ec.ceiling-ec.floor,.22,white);eastCellarBack.name='Zadná stena nových kobiek';
  root.add(buildParkedCars());
  const parkingStorage=buildParkingAndStorage();parkingStorage.userData.occluders.push(cellarRoof,cellarBack,eastCellarRoof,eastCellarBack);root.add(parkingStorage);

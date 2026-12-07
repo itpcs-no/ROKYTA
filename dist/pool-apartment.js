@@ -11,7 +11,7 @@ import {makeWaterMaterial} from './water-material.js';
 // flat it becomes a sunken living area ("conversation pit", 45 cm deep) with a
 // built-in upholstered bench and a band of the original pool mosaic on the rim.
 export const apartment={x0:-19.63,x1:-4.79,z0:-21.44,z1:-11.20,entry:{x:-13.0,z:-12.2}};
-export const flats=[{code:'1.02',x0:-19.63,x1:-12.33},{code:'1.07',x0:-12.08,x1:-4.79}];
+export const flats=[{code:'1.01',x0:-19.63,x1:-12.33},{code:'1.02',x0:-12.08,x1:-4.79}];
 export const livingPits=[{x0:-19.1,x1:-15.1,z0:-17.95,z1:-14.95,depth:.45},{x0:-9.75,x1:-6.75,z0:-17.95,z1:-14.95,depth:.45}];
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 export function applyPoolApartment(data){
@@ -28,15 +28,15 @@ export function applyPoolApartment(data){
  // 1.02: bedroom and hall to the north, bathroom on the party wall.
  wall('x',-14.4,-19.63,-14.55);wall('z',-14.55,-14.4,-11.2,[[-13.4,-12.55]]);
  wall('z',-14.55,-18.4,-15.6);wall('x',-18.4,-14.55,-12.33);wall('x',-15.6,-14.55,-12.33,[[-14.3,-13.6]]);
- door('1.02','vstup',[-13.45,-10.93],[-12.55,-10.93],[-13.45,-11.83],2.25);
- door('1.02','spálňa',[-14.55,-13.38],[-14.55,-12.57],[-13.74,-13.38]);
- door('1.02','kúpeľňa',[-14.28,-15.6],[-13.62,-15.6],[-14.28,-14.94]);
+ door('1.01','vstup',[-13.45,-10.93],[-12.55,-10.93],[-13.45,-11.83],2.25);
+ door('1.01','spálňa',[-14.55,-13.38],[-14.55,-12.57],[-13.74,-13.38]);
+ door('1.01','kúpeľňa',[-14.28,-15.6],[-13.62,-15.6],[-14.28,-14.94]);
  // 1.07: mirror image.
  wall('x',-14.4,-9.95,-4.79);wall('z',-9.95,-14.4,-11.2,[[-13.4,-12.55]]);
  wall('z',-9.95,-18.4,-15.6);wall('x',-18.4,-12.08,-9.95);wall('x',-15.6,-12.08,-9.95,[[-10.8,-10.14]]);
- door('1.07','vstup',[-11.9,-10.93],[-11.0,-10.93],[-11.9,-11.83],2.25);
- door('1.07','spálňa',[-9.95,-13.38],[-9.95,-12.57],[-10.76,-13.38]);
- door('1.07','kúpeľňa',[-10.12,-15.6],[-10.78,-15.6],[-10.12,-14.94]);
+ door('1.02','vstup',[-11.9,-10.93],[-11.0,-10.93],[-11.9,-11.83],2.25);
+ door('1.02','spálňa',[-9.95,-13.38],[-9.95,-12.57],[-10.76,-13.38]);
+ door('1.02','kúpeľňa',[-10.12,-15.6],[-10.78,-15.6],[-10.12,-14.94]);
 }
 export const apartmentFurniture=[];
 export function apartmentBarrierAt(x,z,y){return y>-.15&&y<2&&(apartmentFurniture.some(r=>x>r[0]-.16&&x<r[2]+.16&&z>r[1]-.16&&z<r[3]+.16)||livingPits.some(p=>x>p.x0-.1&&x<p.x1+.1&&z>p.z0-.1&&z<p.z1+.1))};

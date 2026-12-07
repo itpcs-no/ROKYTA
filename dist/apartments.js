@@ -2,7 +2,7 @@ import * as T from 'three';
 import {outsideRectangle} from './caretaker-house.js';
 import {surface} from './surface-materials.js';
 import {livingPits} from './pool-apartment.js';
-import {upperFloor} from './project-geometry.js';
+import {upperFloor,garage} from './project-geometry.js';
 
 // Apartment guide: list with areas and dimensions, colour-shaded units on the
 // floor-plan map (click to select), and a tinted floor in the 3D model.
@@ -80,7 +80,7 @@ export function buildApartmentGuide(scene,data,$,preloaded=null,groups=[]){
   state.info=info;const g=info.grid,n=g.cols*g.rows;state.grid=g.floors.map(runs=>unpack(runs,n));state.floor=currentFloor();draw();
   addFloorTints();
   const s=info.summary,care=info.apartments.filter(a=>a.kind!=='apartment');
-  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.<br>Nad bývalou garážou ešte dva apartmány N.01 a N.02 (po ≈ 40 m²): spolu 27 bytov, 2 130 m² čistej plochy.`;
+  total.innerHTML=`<strong>${s.apartments} apartmánov · ${fmt(s.apartmentArea)} m²</strong> užívateľskej (čistej) plochy, ${fmt(s.apartmentGross)} m² vrátane priečok a polovice deliacich stien<br>${[0,1,2].map(f=>`${FLOOR_NAME[f]}: ${s.byFloor[f].count} · ${fmt(s.byFloor[f].area)} m²`).join(' · ')}<br>Byt správcu ${fmt(s.caretakerArea)} m² a kancelária ${fmt(s.officeArea)} m² zvlášť.<br>Byty N.01 a N.02 sú nad bývalou garážou (vstup z haly správcu).`;
   list.innerHTML=[0,1,2].map(f=>`<div class="apfloor">${FLOOR_NAME[f]}</div>`+info.apartments.map((a,i)=>({a,i})).filter(({a})=>a.floor===f).map(({a,i})=>
    `<button class="aprow" data-index="${i}"><i style="background:${a.color}"></i><b>${a.kind==='apartment'?a.code:a.name}</b><span>${a.type}</span><span>${fmt(a.width)} × ${fmt(a.depth)} m</span><em>${fmt(a.area)} m²</em></button>`).join('')).join('');
   for(const row of list.querySelectorAll('[data-index]'))row.onclick=()=>{map.classList.add('showunits');select(+row.dataset.index,{switchFloor:true})};
@@ -182,4 +182,42 @@ export function buildUpperSuites(){
   box('Šatníkové skrine',-24.95,1.1,-12.45,2.0,2.2,.6,white);box('Šatníkové skrine',-25.75,1.1,-14.0,.5,2.2,2.6,white);
  }
  return g;
+}
+
+// --- malá telocvičňa v bývalej hale 1.24 (1. NP, východný koniec pri saunách) ---------
+export const gymRoom={x0:-28.29,x1:-21.68,z0:-15.48,z1:-11.2};
+export function applyGym(data){
+ const d=data[0],g=gymRoom;
+ d.walls=d.walls.flatMap(p=>outsideRectangle(p,g));
+ d.doors=d.doors.filter(o=>{const x=(o.hinge[0]+o.closed[0])/2,z=(o.hinge[1]+o.closed[1])/2;return !(x>g.x0&&x<g.x1&&z>g.z0&&z<g.z1)});
+ // dvere z telocvične do spŕch a sáun
+ d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:-22.95,x1:-22.05,z0:-15.9,z1:-15.3}));
+ d.walls.push(rectP(-23.0,-15.71,-22.95,-15.49),rectP(-22.05,-15.71,-22.0,-15.49));
+ d.doors.push({name:'Malá telocvičňa · sprchy a sauny',hinge:[-22.95,-15.6],closed:[-22.05,-15.6],open:[-22.95,-14.7],width:.9,height:2.05});
+}
+export function buildGym(){
+ const g=new T.Group();g.name='Malá telocvičňa (spoločný fit priestor)';const r=gymRoom;
+ const mat=new T.MeshStandardMaterial({color:0x2f5d62,roughness:.9}),wood=surface('wood'),mirror=new T.MeshStandardMaterial({color:0xcfd8dc,metalness:.9,roughness:.08}),rubber=new T.MeshStandardMaterial({color:0x26282a,roughness:.95}),ball=new T.MeshStandardMaterial({color:0x8f3b3b,roughness:.5});
+ const box=(name,x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(new T.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ box('Športová podlaha',(r.x0+r.x1)/2,.006,(r.z0+r.z1)/2,r.x1-r.x0-.1,.012,r.z1-r.z0-.1,rubber);
+ for(let i=0;i<4;i++)box('Cvičebná podložka',-27.2+i*1.15,.025,-13.6,.6,.02,1.8,mat);
+ for(let i=0;i<9;i++)box('Rebriny – priečka',r.x0+.12,.2+i*.27,-12.6,.06,.04,1.0,wood);
+ for(const z of [-13.1,-12.1])box('Rebriny – stĺpik',r.x0+.12,1.2,z,.06,2.4,.06,wood);
+ box('Zrkadlová stena',-25.0,1.25,r.z0+.03,3.6,1.9,.02,mirror);
+ box('Švédska lavička',-24.0,.22,-12.0,2.4,.3,.3,wood);
+ const b=new T.Mesh(new T.SphereGeometry(.33,24,16),ball);b.position.set(-22.6,.33,-12.2);b.name='Fitlopta';g.add(b);
+ for(let i=0;i<3;i++)box('Kettlebell',-22.4+i*.3,.12,-14.8,.18,.24,.18,rubber);
+ return g;
+}
+
+// --- byty N.01 a N.02 nad bývalou garážou: vstup z podesty schodiska z haly správcu ---
+export function applyGarageLanding(data){
+ const d=data[2],{x0:gx0,x1:gx1,z0:gz0}=garage,mid=(gx0+gx1)/2,a=mid-1.2,b=mid+1.2,z1=gz0+2.6;
+ d.doors=d.doors.filter(o=>!(Math.abs(o.hinge[1]-gz0)<.05&&o.hinge[0]>gx0&&o.hinge[0]<gx1));
+ d.walls.push(rectP(gx0+2.6,gz0-.15,gx0+3.7,gz0+.15),rectP(gx1-3.7,gz0-.15,gx1-2.6,gz0+.15));
+ d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:mid-.2,x1:mid+.2,z0:gz0+.15,z1:z1}));
+ d.walls.push(rectP(a-.06,gz0+.15,a+.06,z1+.06),rectP(b-.06,gz0+.15,b+.06,z1+.06),rectP(a-.06,z1-.06,b+.06,z1+.06));
+ d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:a-.1,x1:a+.1,z0:gz0+1.1,z1:gz0+2.0}));d.walls=d.walls.flatMap(p=>outsideRectangle(p,{x0:b-.1,x1:b+.1,z0:gz0+1.1,z1:gz0+2.0}));
+ d.doors.push({name:'Apartmán N.01 · vstup',hinge:[a,gz0+1.15],closed:[a,gz0+1.95],open:[a-.8,gz0+1.15],width:.8,height:2.05,entrance:'N.01'});
+ d.doors.push({name:'Apartmán N.02 · vstup',hinge:[b,gz0+1.95],closed:[b,gz0+1.15],open:[b+.8,gz0+1.95],width:.8,height:2.05,entrance:'N.02'});
 }
