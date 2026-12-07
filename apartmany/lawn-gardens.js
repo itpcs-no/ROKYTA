@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {instancedTrees} from './ez-trees.js';
+import {westLawnHeight} from './caretaker-access-layout.js';
 
 // Využitie trávnikov nad pivničnými kobkami: detské ihrisko a letná terasa pri apartmánoch,
 // ovocný sad s lavičkami na východnom trávniku pre všetky varianty.
@@ -10,7 +11,7 @@ const M={wood:new T.MeshStandardMaterial({color:0x9a7a52,roughness:.85}),dark:ne
  g1:new T.MeshStandardMaterial({color:0x5c8f3d,roughness:.9}),g2:new T.MeshStandardMaterial({color:0xc44f6a,roughness:.9}),
  red:new T.MeshStandardMaterial({color:0xcc4b3a,roughness:.7}),blue:new T.MeshStandardMaterial({color:0x3f77b4,roughness:.7}),yellow:new T.MeshStandardMaterial({color:0xe3b53b,roughness:.7}),
  stone:new T.MeshStandardMaterial({color:0xb9b5aa,roughness:1}),black:new T.MeshStandardMaterial({color:0x22262a,roughness:.6})};
-function maker(root){return (x,y,z,w,h,d,m,ry=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,Y+y,z);o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;root.add(o);return o}}
+function maker(root,base=Y){return (x,y,z,w,h,d,m,ry=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,base+y,z);o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;root.add(o);return o}}
 const bench=(b,x,z,ry=0)=>{b(x,.45,z,1.6,.08,.5,M.wood,ry);b(x+Math.sin(ry)*.22,.8,z+Math.cos(ry)*.22,1.6,.5,.06,M.wood,ry);for(const dx of [-.6,.6])b(x+dx*Math.cos(ry),.22,z-dx*Math.sin(ry),.08,.44,.4,M.dark,ry)};
 // apartmány: ihrisko pre deti a letná terasa s kuchyňou na západnom trávniku
 export function buildApartmentGarden(){
@@ -37,9 +38,9 @@ export function buildApartmentGarden(){
 export function buildOrchard(){
  const root=new T.Group();root.name='Ovocný sad nad kobkami';const b=maker(root);
  const trees=[];let s=3;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};
- for(let i=0;i<3;i++)for(let j=0;j<4;j++)trees.push({x:19.5+i*5.2,z:2.5+j*4.6,y:Y,height:3.6+r()*1.4,rotation:r()*6.28,tint:r(),spread:.7});
+ for(let i=0;i<3;i++)for(let j=0;j<4;j++)trees.push({x:19.5+i*5.2,z:6.2+j*3.6,y:westLawnHeight(6.2+j*3.6),height:3.6+r()*1.4,rotation:r()*6.28,tint:r(),spread:.7});
  root.add(instancedTrees(trees,'Ovocné stromy'));
- for(const z of [4.6,13.8])bench(b,26.5,z,Math.PI/2);
- b(30.5,.09,8,3.2,.18,3.2,M.stone);bench(b,30.5,9.2,0);
+ for(const z of [6.0,12.0])bench(maker(root,westLawnHeight(z)),26.5,z,Math.PI/2);
+ maker(root,westLawnHeight(8))(30.5,.09,8,3.2,.18,3.2,M.stone);bench(maker(root,westLawnHeight(9.2)),30.5,9.2,0);
  return root;
 }

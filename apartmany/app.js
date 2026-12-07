@@ -2,7 +2,8 @@ import {buildApartmentFurnishings,furnishingsBarrierAt} from './apartment-furnis
 import {applyPoolApartment,buildPoolApartment,apartmentBarrierAt,livingPits} from './pool-apartment.js';
 import {applyIndoorWellness,buildIndoorWellness,indoorWellnessBarrierAt,indoorWellness} from './indoor-wellness.js';
 import {applyWineCellar,buildWineCellar,cellarBarrierAt as wineCellarBarrierAt,cellar as wineCellar,applyCaretakerOffice,buildCaretakerOffice,caretakerOfficeBarrierAt} from './wine-cellar.js';
-import {buildApartmentGuide,applyStudio308,buildStudio308,markApartmentEntrances,applyUpperFloorExtension,applyUpperSuites,buildUpperSuites} from './apartments.js';
+import {buildApartmentGuide,markApartmentEntrances,applyGym,buildGym,applyGarageLanding} from './apartments.js';
+import {applyApartmentPlan,ZONES as planZones,doorKeepOut} from './apartment-plan.js';
 import {buildFrontGardens,frontGardenBarrierAt,buildEntrances,buildEastGarden} from './front-gardens.js';
 import {buildWestCellars,westCellarBarrierAt} from './west-cellars.js';
 import {addGrassShells,updateGrassShells} from './grass-shells.js';
@@ -40,18 +41,21 @@ const $=id=>document.getElementById(id), view=$('view');
 try{await start()}catch(e){$('loading').style.display='block';$('loading').textContent='Model sa nepodarilo načítať. Skús obnoviť stránku v prehliadači s podporou WebGL.';console.error(e)}
 // Structural columns from the source drawings are fixed: any small free-standing
 // element (0.2-0.7 m) removed by a layout change is put back unchanged.
-function lockColumns(original,plan){
+function lockColumns(original,plan,newPlan=false){
  const bb=p=>{const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]);return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
  original.forEach((level,f)=>{const have=plan[f].walls.map(bb);
   for(const p of level.walls){const [x0,z0,x1,z1]=bb(p),w=x1-x0,d=z1-z0;if(w<.2||d<.2||w>.7||d>.7||Math.max(w,d)/Math.min(w,d)>1.8)continue;
-   const kept=have.some(([a,b,c,e])=>a<=x0+.02&&b<=z0+.02&&c>=x1-.02&&e>=z1-.02);if(!kept)plan[f].walls.push(p.map(q=>[...q]))}});
+   const kept=have.some(([a,b,c,e])=>a<=x0+.02&&b<=z0+.02&&c>=x1-.02&&e>=z1-.02);if(kept)continue;
+   // V novej dispozícii sa stĺp vracia len tam, kde neprekáža dverám ani oknám a nestojí pri stene.
+   if(newPlan&&f<3&&planZones[f].some(m=>(x0+x1)/2>m.x0&&(x0+x1)/2<m.x1&&(z0+z1)/2>m.z0&&(z0+z1)/2<m.z1)){const near=r=>x0<r.x1&&x1>r.x0&&z0<r.z1&&z1>r.z0;if(doorKeepOut(plan,f).some(near)||plan[f].windows.some(([x,z,dx,dz])=>near({x0:x-.3,x1:x+dx+.3,z0:z-.3,z1:z+dz+.3}))||have.some(([a,b,c,e])=>near({x0:a-.25,x1:c+.25,z0:b-.25,z1:e+.25})))continue}
+   plan[f].walls.push(p.map(q=>[...q]))}});
 }
 async function start(){
 const [furnishingData,data,,apartmentInfo]=await Promise.all([fetch('./assets/furniture-layout.json').then(r=>{if(!r.ok)throw Error('furniture layout');return r.json()}),fetch('./assets/model.json').then(r=>{if(!r.ok)throw Error('model');return r.json()}),prepareCarAssets(),fetch('./assets/apartments.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
 if(VARIANT){const names={dss:['Dom seniorov','1. NP · vstup, návštevy, jedáleň, ošetrovňa','2. NP · izby obyvateľov','3. NP · izby obyvateľov a hosťovská izba'],medirok:['Medicentrum MediRok','1. NP · ambulancie a rehabilitácia','2. NP · lôžková časť','3. NP · lôžková časť']}[VARIANT]||[];if(names.length){const o=$('floor').options;[1,2,3,4].forEach((k,i)=>{if(o[k]&&names[i+1])o[k].textContent=names[i+1]});if(o[4])o[4].textContent='4. NP · technické zázemie, strecha s fotovoltikou';const st=document.querySelector('.brand span:last-child');if(st)st.textContent=names[0]+' · priestorová prehliadka';document.title=names[0]+' – 3D model'}}
 data.forEach((level,i)=>level.base=levels[i]);let originalPlan;
 if(VARIANT){const V=buildVariant(VARIANT,data);data.splice(0,data.length,...V.data);data.forEach((level,i)=>level.base=levels[i]);furnishingData.floors=V.furn.floors;guestFlats(data,furnishingData);originalPlan=JSON.parse(JSON.stringify(data));}
-else{applyUpperFloorExtension(data,furnishingData);garageFlats(data,furnishingData);originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyWineCellar(data);applyCaretakerOffice(data);applyStudio308(data);applyUpperSuites(data);lockColumns(originalPlan,data);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);}
+else{garageFlats(data,furnishingData);originalPlan=JSON.parse(JSON.stringify(data));applyCaretakerLayout(data);applyPoolApartment(data);applyIndoorWellness(data);applyGym(data);applyWineCellar(data);applyCaretakerOffice(data);applyApartmentPlan(data,furnishingData);applyGarageLanding(data);lockColumns(originalPlan,data,true);if(apartmentInfo)markApartmentEntrances(data,apartmentInfo);}
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.setClearColor(0xdce6eb);view.append(renderer.domElement);renderer.outputColorSpace=T.SRGBColorSpace;
 const scene=new T.Scene();const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.35,1600);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxDistance=150;controls.minDistance=2;controls.maxPolarAngle=Math.PI*.49;controls.target.set(0,3,-3);
 const daylight=addDaylight(scene,renderer);const renderQuality=createRenderQuality(renderer);let atmosphereTime=0;
@@ -108,9 +112,8 @@ for(let f=0;f<4;f++){
  }
  if(f===0)for(const slab of floorMeshes[0])subtractTopSurfaces(slab,livingPits.map(p=>rectOutline(p)),true);
  group.add(buildApartmentFurnishings(f,furnishingData.floors[f]));
- if(f===0&&!VARIANT){group.add(buildPoolApartment());const extra=[buildIndoorWellness(),buildWineCellar()];for(const g of extra){group.add(g);extraInteriors.push(g)}}
+ if(f===0&&!VARIANT){group.add(buildPoolApartment());const extra=[buildIndoorWellness(),buildWineCellar(),buildGym()];for(const g of extra){group.add(g);extraInteriors.push(g)}}
  if(f===1&&!VARIANT){const office=buildCaretakerOffice();group.add(office);extraInteriors.push(office)}
- if(f===2&&!VARIANT){for(const extra of [buildStudio308(),buildUpperSuites()]){group.add(extra);extraInteriors.push(extra)}}
  const geo=new T.PlaneGeometry(62,52);geo.rotateX(-Math.PI/2);const plan=new T.Mesh(geo,new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.94,depthWrite:false}));plan.position.set(.175,.016,0);plan.visible=false;group.add(plan);group.userData.plan=plan;
 }
 const walker=createWalker();scene.add(walker.root);walker.root.visible=false;const nav=new T.Vector3();let walkingTime=0,jumpOffset=0,jumpVelocity=0;

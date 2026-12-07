@@ -9,12 +9,12 @@ import {leafSkin} from './ez-trees.js';
 // the boundary wall, with a shared walkway beyond them.
 const edge=-24.63;
 export const frontGardens=[
- {name:'Predzáhradka apartmánu 1.02',x0:-19.5,x1:-12.25,depth:5},
- {name:'Predzáhradka apartmánu 1.07',x0:-12.15,x1:-4.95,depth:5},
- {name:'Predzáhradka apartmánu 1.06',x0:-4.6,x1:4.7,depth:5},
- {name:'Predzáhradka apartmánu 1.03',x0:5.0,x1:12.6,depth:5},
- {name:'Predzáhradka apartmánu 1.04',x0:12.7,x1:20.5,depth:5},
- {name:'Predzáhradka apartmánu 1.05',x0:20.6,x1:28.6,depth:5}
+ {name:'Predzáhradka apartmánu 1.01',x0:-19.5,x1:-12.25,depth:5},
+ {name:'Predzáhradka apartmánu 1.02',x0:-12.15,x1:-4.95,depth:5},
+ {name:'Predzáhradka apartmánu 1.03',x0:-4.45,x1:4.75,depth:5},
+ {name:'Predzáhradka apartmánu 1.04',x0:5.1,x1:12.7,depth:5},
+ {name:'Predzáhradka apartmánu 1.05',x0:12.95,x1:20.55,depth:5},
+ {name:'Predzáhradka apartmánu 1.06',x0:20.85,x1:28.4,depth:5}
 ].map(g=>({...g,z0:edge-g.depth,z1:edge,gate:(g.x0+g.x1)/2}));
 const hedgeWidth=.45,gateWidth=1.0;
 function hedges(g){
